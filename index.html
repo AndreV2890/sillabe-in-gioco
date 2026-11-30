@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ascolta, componi e scrivi le tue prime parole.">
+<title>Sillabe in gioco</title>
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 parole</div></header>
+<main>
+  <div class="intro"><h1>Sillabe in gioco!</h1><p>Ascolta, leggi a voce alta e scrivi.</p></div>
+  <nav aria-label="Scegli il gioco">
+    <button data-mode="build" aria-pressed="true"><span aria-hidden="true">🧩</span> Componi</button>
+    <button data-mode="write" aria-pressed="false"><span aria-hidden="true">✏️</span> Scrivi</button>
+    <button data-mode="listen" aria-pressed="false"><span aria-hidden="true">🎧</span> Ascolta</button>
+  </nav>
+  <section aria-labelledby="task">
+    <div class="round"><span id="position"></span><progress id="progress" max="8" value="0" aria-label="Parole completate nel giro"></progress></div>
+    <h2 id="task" tabindex="-1"></h2>
+    <p id="instruction"></p>
+    <div id="picture" aria-hidden="true"></div>
+    <div class="audio">
+      <button id="hear" class="pill">🔊 Ascolta la parola</button>
+      <button id="slow" class="pill">🐢 Ascolta le sillabe</button>
+    </div>
+    <p id="audioStatus" role="status" hidden></p>
+    <div id="exercise"></div>
+    <p id="feedback" role="status"></p>
+    <button id="next" class="primary" hidden>Prossima parola</button>
+  </section>
+  <footer>Con le vocali e le lettere <strong>M · N · S · T · P · R · L</strong></footer>
+</main>
+</body>
+</html>
