@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ascolta, componi e scrivi le tue prime parole.">
 <title>Sillabe in gioco</title>
-<link rel="stylesheet" href="style.css">
-<script src="game.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="game.js?v=2" defer></script>
 </head>
 <body>
-<header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 parole</div></header>
+<header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 stelle</div></header>
 <main>
   <div class="intro"><h1>Sillabe in gioco!</h1><p>Ascolta, leggi a voce alta e scrivi.</p></div>
-  <nav aria-label="Scegli il gioco">
+  <nav id="levels" aria-label="Livelli"></nav>
+  <nav class="practice" aria-label="Allenamento libero">
     <button data-mode="build" aria-pressed="true"><span aria-hidden="true">🧩</span> Componi</button>
     <button data-mode="write" aria-pressed="false"><span aria-hidden="true">✏️</span> Scrivi</button>
     <button data-mode="listen" aria-pressed="false"><span aria-hidden="true">🎧</span> Ascolta</button>
@@ -29,7 +30,15 @@
     <p id="audioStatus" role="status" hidden></p>
     <div id="exercise"></div>
     <p id="feedback" role="status"></p>
-    <button id="next" class="primary" hidden>Prossima parola</button>
+    <div class="actions">
+      <button id="next" class="primary" hidden>Prossima parola</button>
+      <button id="replay" class="secondary" hidden>Rigioca</button>
+    </div>
+  </section>
+  <section class="album" aria-labelledby="album-title">
+    <h2 id="album-title">Album degli adesivi</h2>
+    <ul id="stickers"></ul>
+    <p id="storageStatus"></p>
   </section>
   <footer>Con le vocali e le lettere <strong>M · N · S · T · P · R · L</strong></footer>
 </main>

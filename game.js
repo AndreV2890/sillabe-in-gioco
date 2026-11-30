@@ -86,11 +86,25 @@ const modes = {
   listen: ['Quale parola hai sentito?', 'Ascolta e ripeti a voce alta. Poi scegli la parola giusta.']
 };
 const roundSize = 8;
+const levels = [
+  { id: 'two', title: 'Due sillabe', mode: 'build', sticker: '🐝', name: 'Ape' },
+  { id: 'three', title: 'Tre sillabe', mode: 'build', sticker: '🐸', name: 'Rana' },
+  { id: 'dictation', title: 'Piccolo dettato', mode: 'write', sticker: '🏅', name: 'Medaglia' },
+  { id: 'colors', title: 'Colori in inglese', mode: 'colors', sticker: '🌈', name: 'Arcobaleno' }
+];
+const colors = [
+  ['RED', '#d72e3d', 'rosso'], ['BLUE', '#2268da', 'blu'],
+  ['YELLOW', '#ffdb3d', 'giallo'], ['GREEN', '#188345', 'verde'],
+  ['ORANGE', '#f68728', 'arancione'], ['PURPLE', '#813eb6', 'viola']
+];
+const storageKey = 'sillabe-in-gioco-progress-v1';
 const twoSyllables = words.filter(([word]) => word.split('-').length === 2);
 const threeSyllables = words.filter(([word]) => word.split('-').length === 3);
 const $ = id => document.getElementById(id);
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 let mode = 'build';
+let level = 0;
+let unlocked = 0;
 let deck = [];
 let turn = 0;
 let total = 0;
@@ -115,22 +129,26 @@ function stopAudio() {
   $('audioStatus').hidden = true;
 }
 
-function play(parts) {
+function play(parts, language = 'it') {
   stopAudio();
   const run = audioRun;
   const unavailable = () => {
     if (run !== audioRun) return;
-    $('audioStatus').textContent = 'La voce italiana non è disponibile. Prova con un altro browser o dispositivo.';
+    $('audioStatus').textContent = language === 'en'
+      ? 'La voce inglese non è disponibile. Usa la parola scritta per continuare.'
+      : 'La voce italiana non è disponibile. Prova con un altro browser o dispositivo.';
     $('audioStatus').hidden = false;
+    if (language === 'en') $('colorHint').hidden = false;
   };
   if (!speech || !window.SpeechSynthesisUtterance) return unavailable();
   const voices = speech.getVoices();
-  const voice = voices.find(item => /^it([-_]|$)/i.test(item.lang));
+  const voice = voices.find(item => item.lang.toLowerCase() === (language === 'en' ? 'en-gb' : 'it-it'))
+    ?? voices.find(item => item.lang.toLowerCase().split(/[-_]/)[0] === language);
   if (voices.length && !voice) return unavailable();
   function say(index) {
     if (run !== audioRun || index >= parts.length) return;
     const utterance = new SpeechSynthesisUtterance(parts[index].toLowerCase());
-    utterance.lang = 'it-IT';
+    utterance.lang = voice?.lang ?? (language === 'en' ? 'en-GB' : 'it-IT');
     if (voice) utterance.voice = voice;
     utterance.rate = parts.length > 1 ? .72 : .87;
     utterance.onend = () => setTimeout(() => say(index + 1), 320);
@@ -151,30 +169,112 @@ function button(label, className, action) {
   return element;
 }
 
-function start(nextMode, initial = false) {
-  mode = nextMode;
+const levelButtons = levels.map((entry, index) => {
+  const label = index === levels.length - 1 ? 'Bonus · ' + entry.title : (index + 1) + '. ' + entry.title;
+  return button(label, 'level', () => {
+    if (index !== level) start(index);
+  });
+});
+$('levels').append(...levelButtons);
+
+function updateRewards() {
+  $('stars').textContent = '⭐ ' + total + (total === 1 ? ' stella' : ' stelle');
+  levelButtons.forEach((element, index) => {
+    element.disabled = index > unlocked;
+    element.setAttribute('aria-pressed', String(index === level));
+  });
+  $('stickers').replaceChildren(...levels.map((entry, index) => {
+    const sticker = document.createElement('li');
+    const earned = index < unlocked;
+    sticker.className = earned ? 'earned' : '';
+    sticker.textContent = (earned ? entry.sticker : '🔒') + ' ' + entry.name;
+    sticker.setAttribute('aria-label', entry.name + (earned ? ', ottenuto' : ', da sbloccare'));
+    return sticker;
+  }));
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      total, unlocked, level, mode, turn, solved, deck: deck.map(([word]) => word)
+    }));
+  } catch {
+    $('storageStatus').textContent = 'Il browser non riesce a salvare i progressi.';
+  }
+}
+
+function restoreProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (!saved || !Number.isSafeInteger(saved.total) || saved.total < 0 ||
+        !Number.isInteger(saved.unlocked) || saved.unlocked < 0 || saved.unlocked > levels.length) return false;
+    total = saved.total;
+    unlocked = saved.unlocked;
+    if (!Number.isInteger(saved.level) || saved.level < -1 || saved.level >= levels.length ||
+        saved.level > unlocked || !Array.isArray(saved.deck)) return false;
+    const expectedMode = levels[saved.level]?.mode;
+    if (expectedMode ? saved.mode !== expectedMode : !Object.hasOwn(modes, saved.mode)) return false;
+    const pool = saved.mode === 'colors' ? colors : words;
+    const restored = saved.deck.map(word => pool.find(([key]) => key === word));
+    const length = saved.mode === 'colors' ? colors.length * 2 : roundSize;
+    if (restored.length !== length || restored.includes(undefined) ||
+        !Number.isInteger(saved.turn) || saved.turn < 0 || saved.turn >= length) return false;
+    mode = saved.mode;
+    level = saved.level;
+    deck = restored;
+    turn = saved.turn;
+    solved = saved.solved === true;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function start(nextLevel, practiceMode, initial = false) {
+  level = nextLevel;
+  mode = levels[level]?.mode ?? practiceMode;
   turn = 0;
-  const perLength = roundSize / 2;
-  const shortWords = shuffle(initial ? twoSyllables.slice(1) : twoSyllables);
-  const longWords = shuffle(threeSyllables);
-  deck = initial
-    ? [twoSyllables[0], ...shortWords.slice(0, perLength - 1), ...longWords.slice(0, perLength)]
-    : shuffle([...shortWords.slice(0, perLength), ...longWords.slice(0, perLength)]);
-  modeButtons.forEach(item => item.setAttribute('aria-pressed', item.dataset.mode === mode));
+  solved = false;
+  if (mode === 'colors') {
+    deck = [...shuffle(colors), ...shuffle(colors)];
+  } else if (level === 0 || level === 1) {
+    const pool = level === 0 ? twoSyllables : threeSyllables;
+    deck = initial ? [pool[0], ...shuffle(pool.slice(1)).slice(0, roundSize - 1)] : shuffle(pool).slice(0, roundSize);
+  } else {
+    const half = roundSize / 2;
+    deck = shuffle([...shuffle(twoSyllables).slice(0, half), ...shuffle(threeSyllables).slice(0, half)]);
+  }
   render(!initial);
+  saveProgress();
 }
 
 function render(focus) {
   stopAudio();
-  solved = false;
   selected = [];
+  updateRewards();
+  modeButtons.forEach(item => item.setAttribute('aria-pressed', String(level === -1 && item.dataset.mode === mode)));
   const [split, picture, description] = deck[turn];
   const parts = split.split('-');
   const word = parts.join('');
+  $('position').textContent = 'Parola ' + (turn + 1) + ' di ' + deck.length;
+  $('progress').max = deck.length;
+  $('progress').value = turn;
+  $('feedback').textContent = '';
+  $('feedback').className = '';
+  $('next').hidden = true;
+  $('replay').hidden = true;
+  $('slow').hidden = mode === 'colors';
+  const exercise = $('exercise');
+  exercise.replaceChildren();
+  if (mode === 'colors') {
+    renderColors();
+    if (solved) showResult(split);
+    else if (focus) $('task').focus();
+    return;
+  }
+  $('hear').textContent = '🔊 Ascolta la parola';
   $('task').textContent = modes[mode][0];
   $('instruction').textContent = modes[mode][1];
-  $('position').textContent = 'Parola ' + (turn + 1) + ' di ' + roundSize;
-  $('progress').value = turn;
   $('picture').hidden = mode === 'listen';
   $('picture').textContent = picture;
   $('picture').setAttribute('aria-label', description);
@@ -182,11 +282,6 @@ function render(focus) {
   $('picture').setAttribute('aria-hidden', String(mode === 'listen'));
   $('hear').onclick = () => play([word]);
   $('slow').onclick = () => play(parts);
-  $('feedback').textContent = '';
-  $('feedback').className = '';
-  $('next').hidden = true;
-  const exercise = $('exercise');
-  exercise.replaceChildren();
   if (mode === 'build') {
     const extras = shuffle(syllables.filter(part => !parts.includes(part))).slice(0, 2);
     tiles = shuffle([...parts, ...extras]);
@@ -225,24 +320,7 @@ function render(focus) {
     exercise.append(slots, bank, undo, ' ', verify);
     refresh();
   } else if (mode === 'write') {
-    const form = document.createElement('form');
-    form.className = 'writing';
-    const input = document.createElement('input');
-    input.setAttribute('aria-label', 'Scrivi la parola');
-    input.placeholder = 'SCRIVI QUI';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.maxLength = 20;
-    input.required = true;
-    const verify = button('Controlla', 'primary', null);
-    verify.type = 'submit';
-    form.onsubmit = event => {
-      event.preventDefault();
-      check(input.value.trim().toUpperCase() === word, split);
-      if (!solved) input.focus();
-    };
-    form.append(input, verify);
-    exercise.append(form);
+    exercise.append(writingForm(word, split, 'it'));
   } else {
     const choices = document.createElement('div');
     choices.className = 'tiles';
@@ -253,38 +331,119 @@ function render(focus) {
     });
     exercise.append(choices);
   }
-  if (focus) $('task').focus();
+  if (solved) showResult(split);
+  else if (focus) $('task').focus();
 }
 
-function check(correct, split) {
+function writingForm(word, answer, language) {
+  const form = document.createElement('form');
+  form.className = 'writing';
+  const input = document.createElement('input');
+  input.setAttribute('aria-label', 'Scrivi la parola');
+  input.lang = language;
+  input.placeholder = 'SCRIVI QUI';
+  input.autocomplete = 'off';
+  input.setAttribute('autocorrect', 'off');
+  input.spellcheck = false;
+  input.maxLength = 20;
+  input.required = true;
+  const verify = button('Controlla', 'primary', null);
+  verify.type = 'submit';
+  form.onsubmit = event => {
+    event.preventDefault();
+    check(input.value.trim().toUpperCase() === word, answer);
+    if (!solved) input.focus();
+  };
+  form.append(input, verify);
+  return form;
+}
+
+function renderColors() {
+  const [word, color, italian] = deck[turn];
+  const writing = turn >= colors.length;
+  $('task').textContent = writing ? 'Scrivi il colore in inglese' : 'Quale colore hai sentito?';
+  $('instruction').textContent = writing
+    ? 'Ascolta e scrivi il nome del colore. Inizia con ' + word[0] + '.'
+    : 'Ascolta la parola in inglese e tocca il colore giusto.';
+  $('hear').textContent = '🔊 Ascolta in inglese';
+  $('hear').onclick = () => play([word], 'en');
+  $('picture').hidden = true;
+  const exercise = $('exercise');
+  const hint = document.createElement('p');
+  hint.id = 'colorHint';
+  hint.lang = 'en';
+  hint.textContent = word;
+  hint.hidden = true;
+  if (writing) {
+    const swatch = document.createElement('div');
+    swatch.className = 'swatch sample';
+    swatch.style.backgroundColor = color;
+    swatch.setAttribute('role', 'img');
+    swatch.setAttribute('aria-label', italian);
+    exercise.append(swatch, writingForm(word, word, 'en'));
+  } else {
+    const choices = document.createElement('div');
+    choices.className = 'tiles';
+    const alternatives = shuffle(colors.filter(([key]) => key !== word)).slice(0, 2);
+    shuffle([deck[turn], ...alternatives]).forEach(([key, shade, label]) => {
+      const choice = button('', 'swatch', () => check(key === word, word));
+      choice.style.backgroundColor = shade;
+      choice.setAttribute('aria-label', label);
+      choices.append(choice);
+    });
+    exercise.append(choices);
+  }
+  exercise.append(button('Mostra la parola', 'secondary hint', () => { hint.hidden = false; }), hint);
+}
+
+function check(correct, answer) {
   if (solved) return;
-  const feedback = $('feedback');
   if (!correct) {
-    feedback.textContent = mode === 'build'
+    $('feedback').textContent = mode === 'build'
       ? 'Riascolta la parola e prova a cambiare l’ordine o le sillabe.'
       : 'Riascolta la parola e riprova!';
     return;
   }
   solved = true;
   total++;
-  $('stars').textContent = '⭐ ' + total + (total === 1 ? ' parola' : ' parole');
-  $('progress').value = turn + 1;
-  $('exercise').querySelectorAll('button, input').forEach(element => element.disabled = true);
-  feedback.className = 'correct';
-  feedback.textContent = (turn === roundSize - 1 ? 'Giro completato! ' : 'Ben fatto! ') + split.replaceAll('-', ' · ');
-  $('next').textContent = turn === roundSize - 1 ? 'Gioca ancora' : 'Prossima parola';
-  $('next').hidden = false;
+  if (turn === deck.length - 1 && level === unlocked) unlocked++;
+  saveProgress();
+  updateRewards();
+  showResult(answer);
   $('next').focus();
 }
 
+function showResult(answer) {
+  const finished = turn === deck.length - 1;
+  const canContinue = finished && level >= 0 && level < levels.length - 1;
+  $('progress').value = turn + 1;
+  $('exercise').querySelectorAll('button, input').forEach(element => element.disabled = true);
+  const feedback = $('feedback');
+  feedback.className = 'correct';
+  feedback.textContent = 'Ben fatto! ' + answer.replaceAll('-', ' · ');
+  if (finished && level >= 0) {
+    const { sticker, name } = levels[level];
+    feedback.append(' — Livello completato! ' + sticker + ' ' + name + ' nel tuo album.');
+  }
+  $('next').textContent = canContinue ? 'Continua' : finished ? 'Rigioca' : 'Prossima parola';
+  $('next').hidden = false;
+  $('replay').hidden = !canContinue;
+}
+
 $('next').onclick = () => {
-  if (turn === roundSize - 1) start(mode);
-  else {
+  if (turn === deck.length - 1) {
+    const advance = level >= 0 && level < levels.length - 1;
+    start(advance ? level + 1 : level, mode);
+  } else {
     turn++;
+    solved = false;
     render(true);
+    saveProgress();
   }
 };
+$('replay').onclick = () => start(level);
 modeButtons.forEach(item => item.onclick = () => {
-  if (mode !== item.dataset.mode) start(item.dataset.mode);
+  if (level !== -1 || mode !== item.dataset.mode) start(-1, item.dataset.mode);
 });
-start('build', true);
+if (restoreProgress()) render(false);
+else start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
