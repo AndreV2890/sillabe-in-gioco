@@ -626,3 +626,193 @@ modeButtons.forEach(item => item.onclick = () => {
 });
 if (restoreProgress()) render(false);
 else start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
+
+// Matematica
+{
+  const numbers = [1, 2, 3, 4];
+  const names = ['UNO', 'DUE', 'TRE', 'QUATTRO'];
+  const skills = {
+    count: ['Quanti pallini ci sono?', 'Conta i pallini e tocca la cifra giusta.'],
+    digit: ['Scrivi la cifra', 'Leggi la parola e scrivi il numero in cifre.'],
+    name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.']
+  };
+  const key = 'sillabe-in-gioco-math-v1';
+  const subjectButtons = { italian: $('subject-italian'), math: $('subject-math') };
+  const mathButtons = [...document.querySelectorAll('[data-math-mode]')];
+  let subject = 'italian';
+  let skill = 'count';
+  const rounds = {};
+  let stars = 0;
+
+  function newMathRound() {
+    return { order: shuffle(numbers), index: 0, solved: false };
+  }
+
+  function restoreMath() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (!saved) return;
+      if (saved.subject === 'math') subject = 'math';
+      if (Object.hasOwn(skills, saved.skill)) skill = saved.skill;
+      if (Number.isSafeInteger(saved.stars) && saved.stars >= 0) stars = saved.stars;
+      for (const id of Object.keys(skills)) {
+        const round = saved.rounds?.[id];
+        if (Array.isArray(round?.order) && round.order.length === numbers.length &&
+            numbers.every(number => round.order.includes(number)) &&
+            Number.isInteger(round.index) && round.index >= 0 && round.index < numbers.length &&
+            typeof round.solved === 'boolean') rounds[id] = round;
+      }
+    } catch {
+      // The game can still run when browser storage is unavailable.
+    }
+  }
+
+  function saveMath() {
+    try {
+      localStorage.setItem(key, JSON.stringify({ subject, skill, stars, rounds }));
+    } catch {
+      // Continue this session even if browser storage is unavailable.
+    }
+  }
+
+  function showStars() {
+    $('stars').textContent = '⭐ ' + stars + (stars === 1 ? ' stella' : ' stelle');
+  }
+
+  function showSubject(nextSubject, focus = false) {
+    subject = nextSubject;
+    for (const [id, control] of Object.entries(subjectButtons)) {
+      $(id).hidden = id !== subject;
+      control.setAttribute('aria-pressed', String(id === subject));
+    }
+    if (subject === 'math') {
+      stopAudio();
+      renderMath(focus);
+    } else {
+      updateRewards();
+      if (focus) $('task').focus();
+    }
+    saveMath();
+  }
+
+  function renderMath(focus) {
+    const round = rounds[skill] ??= newMathRound();
+    const number = round.order[round.index];
+    const name = names[number - 1];
+    const [title, instruction] = skills[skill];
+    mathButtons.forEach(control => {
+      control.setAttribute('aria-pressed', String(control.dataset.mathMode === skill));
+    });
+    showStars();
+    $('math-task').textContent = title;
+    $('math-instruction').textContent = instruction;
+    $('math-position').textContent = 'Esercizio ' + (round.index + 1) + ' di ' + numbers.length;
+    $('math-progress').value = round.index;
+    $('math-feedback').textContent = '';
+    $('math-feedback').className = '';
+    $('math-next').hidden = true;
+    const prompt = $('math-prompt');
+    const answer = $('math-answer');
+    prompt.replaceChildren();
+    answer.replaceChildren();
+
+    if (skill === 'count') {
+      const dots = document.createElement('div');
+      dots.className = 'math-dots';
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', 'Pallini da contare');
+      for (let index = 0; index < number; index++) {
+        const dot = document.createElement('span');
+        dot.className = 'math-dot';
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', 'Pallino');
+        dots.append(dot);
+      }
+      prompt.append(dots);
+      const choices = document.createElement('div');
+      choices.className = 'tiles';
+      choices.append(...numbers.map(choice =>
+        button(String(choice), 'tile', () => checkMath(choice === number))));
+      answer.append(choices);
+    } else {
+      const clue = document.createElement('span');
+      clue.className = 'number-clue';
+      clue.textContent = skill === 'digit' ? name : String(number);
+      prompt.append(clue);
+
+      const form = document.createElement('form');
+      form.className = 'writing';
+      const input = document.createElement('input');
+      input.setAttribute('aria-label', skill === 'digit' ? 'Scrivi la cifra' : 'Scrivi in lettere');
+      input.inputMode = skill === 'digit' ? 'numeric' : 'text';
+      input.autocomplete = 'off';
+      input.setAttribute('autocorrect', 'off');
+      input.spellcheck = false;
+      input.maxLength = skill === 'digit' ? 1 : 12;
+      input.required = true;
+      const submit = button('Controlla', 'primary', null);
+      submit.type = 'submit';
+      form.onsubmit = event => {
+        event.preventDefault();
+        const expected = skill === 'digit' ? String(number) : name;
+        checkMath(input.value.trim().toUpperCase() === expected);
+        if (!round.solved) input.focus();
+      };
+      form.append(input, submit);
+      answer.append(form);
+    }
+
+    if (round.solved) showMathResult();
+    if (focus) $('math-task').focus();
+  }
+
+  function checkMath(correct) {
+    const round = rounds[skill];
+    if (round.solved) return;
+    if (!correct) {
+      $('math-feedback').textContent = skill === 'count' ? 'Conta ancora, un pallino alla volta.' : 'Guarda il numero e riprova.';
+      return;
+    }
+    round.solved = true;
+    stars++;
+    saveMath();
+    showStars();
+    showMathResult();
+    $('math-next').focus();
+  }
+
+  function showMathResult() {
+    const round = rounds[skill];
+    const number = round.order[round.index];
+    const finished = round.index === numbers.length - 1;
+    $('math-progress').value = round.index + 1;
+    $('math-feedback').className = 'correct';
+    $('math-feedback').textContent = (finished ? 'Giro completato! ' : 'Ben fatto! ') + number + ' = ' + names[number - 1];
+    $('math-answer').querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+    $('math-next').textContent = finished ? 'Rigioca' : 'Prossimo esercizio';
+    $('math-next').hidden = false;
+  }
+
+  $('math-next').onclick = () => {
+    const round = rounds[skill];
+    if (round.index === numbers.length - 1) rounds[skill] = newMathRound();
+    else {
+      round.index++;
+      round.solved = false;
+    }
+    renderMath(true);
+    saveMath();
+  };
+  mathButtons.forEach(control => {
+    control.onclick = () => {
+      skill = control.dataset.mathMode;
+      renderMath(true);
+      saveMath();
+    };
+  });
+  for (const [id, control] of Object.entries(subjectButtons)) {
+    control.onclick = () => showSubject(id, true);
+  }
+  restoreMath();
+  showSubject(subject);
+}

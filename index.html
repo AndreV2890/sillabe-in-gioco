@@ -3,45 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Ascolta, componi e scrivi le tue prime parole.">
+<meta name="description" content="Esercitati con le sillabe e con i numeri da 1 a 4.">
 <title>Sillabe in gioco</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="game.js?v=4" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="game.js?v=5" defer></script>
 </head>
 <body>
 <header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 stelle</div></header>
 <main>
-  <div class="intro"><h1>Sillabe in gioco!</h1><p>Ascolta, leggi a voce alta e scrivi.</p></div>
-  <nav id="levels" aria-label="Livelli"></nav>
-  <nav class="practice" aria-label="Allenamento libero">
-    <button data-mode="build" aria-pressed="true"><span aria-hidden="true">🧩</span> Componi</button>
-    <button data-mode="write" aria-pressed="false"><span aria-hidden="true">✏️</span> Scrivi</button>
-    <button data-mode="listen" aria-pressed="false"><span aria-hidden="true">🎧</span> Ascolta</button>
+  <nav class="subjects" aria-label="Materie">
+    <button id="subject-italian" type="button" aria-controls="italian" aria-pressed="true">📚 Italiano</button>
+    <button id="subject-math" type="button" aria-controls="math" aria-pressed="false">🔢 Matematica</button>
   </nav>
-  <section aria-labelledby="task">
-    <div class="round"><span id="position"></span><progress id="progress" max="8" value="0" aria-label="Parole completate nel giro"></progress></div>
-    <h2 id="task" tabindex="-1"></h2>
-    <p id="instruction"></p>
-    <div id="picture" aria-hidden="true"></div>
-    <div class="audio">
-      <button id="hear" class="pill">🔊 Ascolta la parola</button>
-      <button id="slow" class="pill">🐢 Ascolta le sillabe</button>
-    </div>
-    <p id="audioStatus" role="status" hidden></p>
-    <p id="audioWord" aria-live="polite" hidden></p>
-    <div id="exercise"></div>
-    <p id="feedback" role="status"></p>
-    <div class="actions">
-      <button id="next" class="primary" hidden>Prossima parola</button>
-      <button id="replay" class="secondary" hidden>Rigioca</button>
-    </div>
-  </section>
-  <section class="album" aria-labelledby="album-title">
-    <h2 id="album-title">Album degli adesivi</h2>
-    <ul id="stickers"></ul>
-    <p id="storageStatus"></p>
-  </section>
-  <footer>Con le vocali e le lettere <strong>B · M · N · S · T · P · R · L</strong></footer>
+
+  <div id="italian">
+    <div class="intro"><h1>Sillabe in gioco!</h1><p>Ascolta, leggi a voce alta e scrivi.</p></div>
+    <nav id="levels" aria-label="Livelli"></nav>
+    <nav class="practice" aria-label="Allenamento libero">
+      <button data-mode="build" aria-pressed="true"><span aria-hidden="true">🧩</span> Componi</button>
+      <button data-mode="write" aria-pressed="false"><span aria-hidden="true">✏️</span> Scrivi</button>
+      <button data-mode="listen" aria-pressed="false"><span aria-hidden="true">🎧</span> Ascolta</button>
+    </nav>
+    <section aria-labelledby="task">
+      <div class="round"><span id="position"></span><progress id="progress" max="8" value="0" aria-label="Parole completate nel giro"></progress></div>
+      <h2 id="task" tabindex="-1"></h2>
+      <p id="instruction"></p>
+      <div id="picture" aria-hidden="true"></div>
+      <div class="audio">
+        <button id="hear" class="pill">🔊 Ascolta la parola</button>
+        <button id="slow" class="pill">🐢 Ascolta le sillabe</button>
+      </div>
+      <p id="audioStatus" role="status" hidden></p>
+      <p id="audioWord" aria-live="polite" hidden></p>
+      <div id="exercise"></div>
+      <p id="feedback" role="status"></p>
+      <div class="actions">
+        <button id="next" class="primary" hidden>Prossima parola</button>
+        <button id="replay" class="secondary" hidden>Rigioca</button>
+      </div>
+    </section>
+    <section class="album" aria-labelledby="album-title">
+      <h2 id="album-title">Album degli adesivi</h2>
+      <ul id="stickers"></ul>
+      <p id="storageStatus"></p>
+    </section>
+    <footer>Con le vocali e le lettere <strong>B · M · N · S · T · P · R · L</strong></footer>
+  </div>
+
+  <div id="math" hidden>
+    <div class="intro"><h1>Numeri in gioco!</h1><p>Impara i numeri da 1 a 4.</p></div>
+    <nav class="practice" aria-label="Esercizi di matematica">
+      <button type="button" data-math-mode="count" aria-pressed="true">Conta</button>
+      <button type="button" data-math-mode="digit" aria-pressed="false">Scrivi la cifra</button>
+      <button type="button" data-math-mode="name" aria-pressed="false">Scrivi in lettere</button>
+    </nav>
+    <section aria-labelledby="math-task">
+      <div class="round">
+        <span id="math-position"></span>
+        <progress id="math-progress" max="4" value="0" aria-label="Esercizi completati nel giro"></progress>
+      </div>
+      <h2 id="math-task" tabindex="-1"></h2>
+      <p id="math-instruction"></p>
+      <div id="math-prompt"></div>
+      <div id="math-answer"></div>
+      <p id="math-feedback" role="status"></p>
+      <button id="math-next" type="button" class="primary" hidden>Prossimo esercizio</button>
+    </section>
+  </div>
 </main>
 </body>
 </html>

@@ -64,3 +64,13 @@ footer { color: #594575; padding: 1.1rem .35rem; }
 .hint { margin-top: .65rem; }
 #colorHint { font-size: 1.35rem; font-weight: 850; }
 @media (max-width: 570px) { #levels { grid-template-columns: repeat(2, 1fr); } }
+
+.subjects { grid-template-columns: repeat(2, 1fr); margin: .2rem 0 1.15rem; }
+.subjects button { min-height: 48px; }
+#math-prompt { margin: .8rem 0; min-height: 4.1rem; display: flex; align-items: center; justify-content: center; }
+.number-clue { color: #492685; font-size: clamp(2.4rem, 11vw, 3.75rem); font-weight: 900; line-height: 1.12; }
+.math-dots { display: flex; justify-content: center; align-items: center; gap: .55rem; }
+.math-dot { width: clamp(2.1rem, 9.5vw, 3.1rem); aspect-ratio: 1; background: #d7f4e8; border: 3px solid #20745a; border-radius: 50%; }
+#math-answer .tile { min-height: 48px; }
+#math-feedback { min-height: 1.45em; font-weight: 750; color: #694610; }
+#math-feedback.correct { color: #146146; }
