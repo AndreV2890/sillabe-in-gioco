@@ -33,6 +33,8 @@ const words = [
   'PA-RE', 'TI-RA', 'TE-MI', 'TE-ME-RE', 'TE-SO-RI', 'PO-TA-TO', 'PU-LI-TA', 'PU-LI-TI',
   'RE-MA', 'RE-MI', 'RI-PE-TA', 'RI-SA-LI', 'NO-TE', 'NO-TA-RE', 'U-SA-TA', 'U-SA-TO',
   'U-SO', 'U-SI', 'U-TI-LI', 'A-MA-TI', 'A-MA-TA', 'A-MA-TO', 'A-MA-TE', 'O-SA-RE',
+  'BA-LE-NA', 'BA-LE-NE', 'BI-RO', 'BA-LE-NO', 'BA-RI-LE', 'BA-U-LE', 'BA-NA-NO', 'A-BE-TE',
+  'A-BE-TI',
 ].map(word => [word]);
 const pictureSheets = [
   {
@@ -83,6 +85,96 @@ const pictureSheets = [
       'BA-TA-TA': [11, 'Una patata dolce a polpa arancione'],
       'RI-SO': [12, 'Una ciotola di riso'],
       'PA-NI-NO': [14, 'Un panino con il formaggio']
+    }
+  },
+  {
+    file: 'parole-4.webp', columns: 4, rows: 4, cards: {
+      'A-BA-TE': [0, 'Un abate con il bastone pastorale'],
+      'A-BI-TO': [1, 'Un abito blu su una gruccia'],
+      'A-BI-TI': [2, 'Tre abiti di colori diversi'],
+      'BI-BI-TE': [3, 'Tre bottiglie di bibite colorate'],
+      'BO-LE-TO': [4, 'Un boleto con il cappello marrone'],
+      'BU-TA-NO': [5, 'Una bombola di butano con fornello'],
+      'BU-LI-NO': [6, 'Un bulino, attrezzo che serve per incidere'],
+      'PE-RE': [10, 'Due pere'],
+      'ME-LE': [11, 'Due mele rosse'],
+      'LI-MO-NI': [12, 'Tre limoni'],
+      'PA-NI-NI': [13, 'Due panini al formaggio'],
+      'MA-TI-TE': [14, 'Tre matite di legno'],
+      'A-SI-NI': [15, 'Due asini in un prato']
+    }
+  },
+  {
+    file: 'parole-5.webp', columns: 4, rows: 4, cards: {
+      'LA-MA': [0, 'Un lama in montagna'],
+      'LA-NA': [1, 'Un gomitolo di lana'],
+      'MO-TO': [2, 'Una moto parcheggiata'],
+      'MU-RO': [3, 'Un muro di mattoni'],
+      'MO-RA': [4, 'Una mora matura'],
+      'RE-TE': [5, 'La rete di una porta da calcio'],
+      'RA-MO': [6, 'Un ramo con foglie verdi'],
+      'ME-LO': [8, 'Un melo con le mele sui rami'],
+      'PA-LO': [9, 'Un palo di legno piantato nel terreno'],
+      'PE-PE': [10, 'Una ciotola di pepe in grani'],
+      'PE-SO': [11, 'Una bilancia da cucina per misurare il peso'],
+      'SE-TA': [12, 'Un rotolo di seta lucida'],
+      'TO-RO': [13, 'Un toro in un prato'],
+      'TI-MO-NE': [14, 'Il timone di una barca visto da poppa'],
+      'TA-NA': [15, 'Una tana sotto le radici di un albero']
+    }
+  },
+  {
+    file: 'parole-6.webp', columns: 4, rows: 4, cards: {
+      'BA-LE-NA': [0, 'Una balena salta fuori dall’acqua'],
+      'BA-LE-NE': [1, 'Due balene affiorano dal mare'],
+      'BI-RO': [2, 'Una biro con il fusto blu'],
+      'BA-LE-NO': [3, 'Il baleno di un fulmine illumina il cielo'],
+      'RU-BA-RE': [4, 'Una persona prende di nascosto una mela da una bancarella'],
+      'PI-RA-TA': [8, 'Una persona in costume da pirata'],
+      'SE-ME': [9, 'Un seme marrone in primo piano'],
+      'A-LA': [10, 'L’ala spiegata di un uccello'],
+      'MU-LO': [12, 'Un mulo marrone dalle orecchie lunghe'],
+      'PU-MA': [13, 'Un puma'],
+      'TE-SO-RO': [15, 'Un forziere pieno di monete d’oro']
+    }
+  },
+  {
+    file: 'parole-7.webp', columns: 4, rows: 4, cards: {
+      'MO-TO-RE': [0, 'Il motore di una barca'],
+      'MU-RA-LE': [1, 'Un murale colorato'],
+      'LU-ME': [2, 'Un lume a olio acceso'],
+      'O-LI-O': [3, 'Olio versato da una bottiglia'],
+      'PE-LA-RE': [4, 'Una mano pela una patata'],
+      'PO-TA-RE': [5, 'Una mano pota un ramo con le cesoie'],
+      'PU-LI-RE': [6, 'Una persona pulisce uno scaffale con un panno'],
+      'RE-MA-RE': [7, 'Una persona rema sul lago'],
+      'RE-MA': [7, 'Una persona rema sul lago'],
+      'RO-SE-TO': [8, 'Un roseto con fiori di vari colori'],
+      'SA-LI-RE': [9, 'Una persona sale su una scala'],
+      'SA-LA-ME': [10, 'Una fetta di salame'],
+      'MI-NU-TO': [11, 'Un cronometro con il quadrante da un minuto'],
+      'PA-PI-RO': [12, 'Un rotolo di papiro'],
+      'PA-TA-TA': [13, 'Una patata'],
+      'NE-RO': [14, 'Un tessuto nero']
+    }
+  },
+  {
+    file: 'parole-8.webp', columns: 4, rows: 4, cards: {
+      'BA-RI-LE': [0, 'Un barile di legno cerchiato di metallo'],
+      'BA-U-LE': [1, 'Un vecchio baule di legno'],
+      'BA-NA-NO': [2, 'Un banano con i suoi frutti'],
+      'A-BE-TE': [3, 'Un abete in un prato'],
+      'A-BE-TI': [4, 'Abeti ricoperti di neve'],
+      'LO-BO': [5, 'Il lobo, la parte bassa dell’orecchio'],
+      'LO-BI': [6, 'I due lobi delle orecchie'],
+      'BA-RE-NA': [7, 'Una barena erbosa nella laguna veneta'],
+      'MU-LI-NI': [9, 'Due mulini a vento'],
+      'RA-NE': [10, 'Tre rane su un sasso'],
+      'TO-PI': [11, 'Due topi'],
+      'RO-SE': [12, 'Un mazzo di rose rosse'],
+      'SE-MI': [13, 'Una mano con diversi semi'],
+      'PI-NI': [14, 'Due pini'],
+      'MO-NE-TE': [15, 'Un gruppo di monete dorate']
     }
   }
 ];
@@ -210,7 +302,7 @@ function updateRewards() {
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      total, unlocked, level, mode, turn, solved, drawnWords, deck: deck.map(([word]) => word)
+      total, unlocked, level, mode, turn, solved, drawnWords, illustratedOpening: true, deck: deck.map(([word]) => word)
     }));
   } catch {
     $('storageStatus').textContent = 'Il browser non riesce a salvare i progressi.';
@@ -240,9 +332,11 @@ function restoreProgress() {
     mode = saved.mode;
     level = saved.level;
     deck = restored;
-    if (mode !== 'colors') rememberWords(deck);
     turn = saved.turn;
     solved = saved.solved === true;
+    if (!saved.illustratedOpening) prepareOpening(turn + Number(solved));
+    if (mode !== 'colors') rememberWords(deck);
+    if (!saved.illustratedOpening) saveProgress();
     return true;
   } catch {
     return false;
@@ -267,15 +361,38 @@ function draw(pool, count) {
     return [...unseen, ...oldest].slice(0, size);
   }
   const bCount = Math.min(withB.length, Math.max(1, count / 4));
-  const picked = [...take(withB, bCount), ...take(withoutB, count - bCount)];
-  if (mode !== 'listen' && !picked.some(([word]) => illustratedWords.has(word))) {
-    const illustrated = shuffle(pool.filter(([word]) => illustratedWords.has(word) && !drawnWords.includes(word)))[0];
-    if (illustrated) {
-      const index = illustrated[0].includes('B') ? 0 : bCount;
-      picked[index] = illustrated;
-    }
+  return [...take(withB, bCount), ...take(withoutB, count - bCount)];
+}
+
+function prepareOpening(first) {
+  ensurePicture(first);
+  ensurePicture(first + 1);
+}
+
+function ensurePicture(first) {
+  if (mode === 'listen' || mode === 'colors' || first >= deck.length) return;
+  const pictured = ([word]) => illustratedWords.has(word);
+  if (pictured(deck[first])) return;
+
+  const found = deck.findIndex((entry, index) => index > first && pictured(entry));
+  if (found !== -1) {
+    [deck[first], deck[found]] = [deck[found], deck[first]];
+    return;
   }
-  return picked;
+
+  const [original] = deck[first];
+  const alternatives = shuffle(words.filter(entry => {
+    const [word] = entry;
+    return pictured(entry) && !deck.includes(entry) &&
+      word.split('-').length === original.split('-').length &&
+      word.includes('B') === original.includes('B');
+  }));
+  const unseen = alternatives.find(([word]) => !drawnWords.includes(word));
+  if (unseen) deck[first] = unseen;
+  else if (alternatives.length) {
+    alternatives.sort(([a], [b]) => drawnWords.indexOf(a) - drawnWords.indexOf(b));
+    deck[first] = alternatives[0];
+  }
 }
 
 function start(nextLevel, practiceMode, initial = false) {
@@ -291,6 +408,7 @@ function start(nextLevel, practiceMode, initial = false) {
       : level === 1 ? draw(threeSyllables, roundSize)
       : [...draw(twoSyllables, half), ...draw(threeSyllables, half)];
     deck = shuffle(entries);
+    prepareOpening(0);
     rememberWords(deck);
   }
   render(!initial);
