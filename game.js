@@ -1,85 +1,93 @@
 'use strict';
 
 const words = [
-  ['LU-NA','🌙','luna'], ['MA-NO','✋','mano'], ['SO-LE','☀️','sole'],
-  ['PE-RA','🍐','pera'], ['NA-SO','👃','naso'], ['ME-LA','🍎','mela'],
-  ['RA-NA','🐸','rana'], ['PI-RA-TA','🏴‍☠️','bandiera dei pirati'],
-  ['MA-RE','🌊','mare'], ['TO-PO','🐭','topo'], ['PA-NE','🍞','pane'],
-  ['RA-MO','🌿','ramo'], ['TA-NA','🕳️','tana'], ['RA-PA', '🥬', 'rapa'], ['PI-NO','🌲','pino'],
-  ['PE-LO','🐕','cane'], ['TI-MO-NE','⚓','nave'],
-  ['LI-MO-NE','🍋','limone'], ['MA-TI-TA','✏️','matita'], ['PA-TA-TA','🥔','patata'],
-  ['A-PE','🐝','ape'], ['PU-MA','🐈','puma'],
-  ['MO-NE-TA','🪙','moneta'], ['SE-ME','🌱','seme'],
-  ['TE-LA','🖼️','tela'], ['A-LA','🪽','ala'],
-  ['U-NO','1️⃣','uno'], ['RE-MO','🛶','canoa'],
-
-  ['A-MO', '🎣', 'amo da pesca'], ['A-RA', '🦜', 'pappagallo ara'],
-  ['I-RA', '😡', 'viso arrabbiato'], ['O-RA', '🕐', 'orologio'],
-  ['O-RO', '🥇', 'medaglia d’oro'], ['I-SO-LA', '🏝️', 'isola'],
-
-  ['LA-MA', '🦙', 'lama'], ['LA-NA', '🧶', 'gomitolo di lana'],
-  ['LA-TO', '🔺', 'lato di un triangolo'],
-  ['LI-MA', '🪚', 'attrezzo per limare'], ['LI-RA', '💰', 'vecchia moneta'],
-  ['LU-ME', '🪔', 'lume'], ['MA-LE', '🤕', 'bambino che si è fatto male'],
-  ['ME-LO', '🍎', 'albero delle mele'], ['ME-TA', '🏁', 'traguardo'],
-  ['MI-MO', '🎭', 'attore che fa gesti'], ['MI-RA', '🎯', 'bersaglio'],
-  ['MI-TO', '📜', 'racconto antico'], ['MO-LO', '⚓', 'molo del porto'],
-  ['MO-RA', '🫐', 'mora'], ['MO-TO', '🏍️', 'moto'],
-  ['MU-LO', '🫏', 'mulo'], ['MU-RO', '🧱', 'muro di mattoni'], ['NE-RO', '⚫', 'cerchio nero'], ['NO-ME', '🏷️', 'targhetta con il nome'],
-  ['NO-TA', '🎵', 'nota musicale'],
-  ['PA-LO', '🚩', 'palo con bandiera'], ['PE-PE', '🧂', 'pepe'],
-  ['PE-SO', '⚖️', 'bilancia per il peso'], ['PE-TO', '💨', 'sbuffo d’aria'],
-  ['PI-LA', '🔋', 'pila'], ['PI-PA', '🫧', 'pipa per fare bolle'],
-  ['PO-LO', '🧊', 'ghiaccio del polo'], ['RE-TE', '🥅', 'rete della porta'],
-  ['RI-MA', '🎶', 'parole che finiscono con lo stesso suono'],
-  ['RI-SA', '😄', 'viso che ride'], ['RI-SO', '🍚', 'ciotola di riso'], ['RO-SA', '🌹', 'rosa'], ['SA-LA', '🛋️', 'sala'], ['SA-LE', '🧂', 'sale'], ['SE-RA', '🌆', 'sera'], ['SE-TA', '🧣', 'sciarpa di seta'], ['SI-TO', '💻', 'sito web'],
-  ['SU-MO', '🤼', 'lottatori di sumo'], ['TE-MA', '📝', 'tema da scrivere'], ['TI-RO', '⚽', 'tiro con il pallone'],
-  ['TO-NO', '🎼', 'tono musicale'], ['TO-RO', '🐂', 'toro'], ['TU-TA', '🥋', 'tuta sportiva'],
-
-  ['A-MA-RE', '❤️', 'cuore'], ['A-RE-NA', '🏟️', 'arena'],
-  ['A-RI-A', '💨', 'aria che soffia'], ['A-SI-NO', '🫏', 'asino'], ['A-TO-MO', '⚛️', 'simbolo di un atomo'],
-  ['E-RE-MO', '🏔️', 'rifugio solitario tra i monti'],
-  ['LA-MI-NA', '🪙', 'sottile foglio di metallo'], ['LI-MA-RE', '🪚', 'attrezzo per limare'],
-  ['LU-NA-RE', '🌕', 'qualcosa che riguarda la luna'],
-  ['MA-LA-TA', '🤒', 'persona malata'], ['MA-LA-TO', '🤒', 'persona malata'], ['MA-NI-NA', '🤚', 'mano piccola'],
-  ['MA-RE-A', '🌊', 'mare che sale'], ['MA-RI-NA', '⚓', 'barche della marina'],
-  ['MA-RI-NO', '🐠', 'pesce marino'], ['ME-TA-NO', '🔥', 'fiamma del gas'], ['MI-NU-TO', '⏱️', 'cronometro'],
-  ['MI-RI-NO', '🎯', 'mirino'],
-  ['MO-TO-RE', '⚙️', 'ingranaggio del motore'],
-  ['MU-LI-NO', '🌬️', 'vento che fa girare il mulino'],
-  ['MU-RA-LE', '🎨', 'dipinto sul muro'],
-  ['NU-ME-RO', '🔢', 'numero'], ['O-LI-O', '🫗', 'olio versato'], ['O-PE-RA', '🎭', 'opera a teatro'],
-  ['O-RA-RI', '🗓️', 'tabella degli orari'],
-  ['PA-LA-TO', '👄', 'interno della bocca'],
-  ['PA-NA-RE', '🍞', 'pane per fare la panatura'], ['PA-NI-NO', '🥪', 'panino'],
-  ['PA-RA-TA', '🧤', 'guanti del portiere che para'],
-  ['PA-TA-TE', '🥔', 'patate'], ['PA-U-RA', '😨', 'viso spaventato'],
-  ['PE-LA-RE', '🥔', 'patata da pelare'], ['PE-SA-RE', '⚖️', 'bilancia per pesare'], ['PI-NE-TA', '🌲', 'bosco di pini'],
-  ['PI-RA-TI', '🏴‍☠️', 'bandiera dei pirati'],
-  ['PO-LA-RE', '🐻‍❄️', 'orso polare'], ['PO-TA-RE', '✂️', 'forbici per potare'],
-  ['PU-LI-RE', '🧽', 'spugna per pulire'], ['PU-LI-TO', '✨', 'qualcosa di pulito'], ['RE-MA-RE', '🚣', 'persona che rema'], ['RI-PE-TE', '🔁', 'gesto che si ripete'],
-  ['RI-SA-TA', '😂', 'risata'], ['RI-SA-TE', '😆', 'risate'],
-  ['RI-SA-LE', '🪜', 'persona che risale'],
-  ['RO-SE-TO', '🌹', 'giardino di rose'], ['RO-TE-A', '🌀', 'qualcosa che gira'],
-  ['RU-MO-RE', '💥', 'rumore forte'],
-  ['SA-LA-RE', '🧂', 'sale da aggiungere'], ['SA-LA-TA', '🧂', 'pietanza salata'],
-  ['SA-LA-TO', '🧂', 'cibo salato'], ['SA-LI-RE', '🪜', 'scala da salire'],
-  ['SA-LU-TA', '👋', 'mano che saluta'], ['SA-LU-TE', '🩺', 'visita per la salute'], ['SA-PO-NE', '🧼', 'sapone'],
-  ['SA-PO-RE', '😋', 'viso che assaggia'], ['SE-RA-TA', '🌃', 'serata in città'],
-  ['SE-RE-NA', '😌', 'viso sereno'], ['SE-RE-NO', '🌤️', 'cielo sereno'],
-  ['SO-LA-RE', '☀️', 'qualcosa che usa il sole'],
-  ['SU-PE-RA', '🏃', 'corridore che supera'], ['TE-NE-RE', '🤲', 'mani che tengono'],
-  ['TE-NE-RO', '🧸', 'orsetto tenero'],
-  ['TE-SO-RO', '💎', 'tesoro'], ['TI-RA-RE', '🪢', 'corda da tirare'],
-  ['TO-PI-NO', '🐭', 'topo piccolo'], ['U-MA-NO', '🧍', 'essere umano'], ['U-NI-RE', '🤝', 'mani che si uniscono'],
-  ['U-RA-NO', '🪐', 'pianeta Urano'], ['U-SA-RE', '🛠️', 'attrezzi da usare'],
-  ['U-TI-LE', '🔦', 'torcia utile al buio'],
-  ['SA-LA-ME', '🍕', 'fette di salame'], ['PE-LO-SO', '🐻', 'orso peloso'],
-  ['PA-PI-RO', '📜', 'rotolo di papiro'], ['PA-LA', '🪏', 'pala'],
-  ['PE-NA', '😢', 'viso triste'], ['PO-SA', '📸', 'posa per una foto'],
-  ['LI-MI-TE', '🚧', 'barriera al limite del percorso'], ['MI-NU-TI', '⏱️', 'minuti del cronometro']
+  'LU-NA', 'MA-NO', 'SO-LE', 'PE-RA', 'NA-SO', 'ME-LA', 'RA-NA', 'PI-RA-TA',
+  'MA-RE', 'TO-PO', 'PA-NE', 'RA-MO', 'TA-NA', 'RA-PA', 'PI-NO', 'PE-LO',
+  'TI-MO-NE', 'LI-MO-NE', 'MA-TI-TA', 'PA-TA-TA', 'A-PE', 'PU-MA', 'MO-NE-TA', 'SE-ME',
+  'TE-LA', 'A-LA', 'U-NO', 'RE-MO', 'A-MO', 'A-RA', 'I-RA', 'O-RA',
+  'O-RO', 'I-SO-LA', 'LA-MA', 'LA-NA', 'LA-TO', 'LI-MA', 'LI-RA', 'LU-ME',
+  'MA-LE', 'ME-LO', 'ME-TA', 'MI-MO', 'MI-RA', 'MI-TO', 'MO-LO', 'MO-RA',
+  'MO-TO', 'MU-LO', 'MU-RO', 'NE-RO', 'NO-ME', 'NO-TA', 'PA-LO', 'PE-PE',
+  'PE-SO', 'PE-TO', 'PI-LA', 'PI-PA', 'PO-LO', 'RE-TE', 'RI-MA', 'RI-SA',
+  'RI-SO', 'RO-SA', 'SA-LA', 'SA-LE', 'SE-RA', 'SE-TA', 'SI-TO', 'SU-MO',
+  'TE-MA', 'TI-RO', 'TO-NO', 'TO-RO', 'TU-TA', 'A-MA-RE', 'A-RE-NA', 'A-RI-A',
+  'A-SI-NO', 'A-TO-MO', 'E-RE-MO', 'LA-MI-NA', 'LI-MA-RE', 'LU-NA-RE', 'MA-LA-TA', 'MA-LA-TO',
+  'MA-NI-NA', 'MA-RE-A', 'MA-RI-NA', 'MA-RI-NO', 'ME-TA-NO', 'MI-NU-TO', 'MI-RI-NO', 'MO-TO-RE',
+  'MU-LI-NO', 'MU-RA-LE', 'NU-ME-RO', 'O-LI-O', 'O-PE-RA', 'O-RA-RI', 'PA-LA-TO', 'PA-NA-RE',
+  'PA-NI-NO', 'PA-RA-TA', 'PA-TA-TE', 'PA-U-RA', 'PE-LA-RE', 'PE-SA-RE', 'PI-NE-TA', 'PI-RA-TI',
+  'PO-LA-RE', 'PO-TA-RE', 'PU-LI-RE', 'PU-LI-TO', 'RE-MA-RE', 'RI-PE-TE', 'RI-SA-TA', 'RI-SA-TE',
+  'RI-SA-LE', 'RO-SE-TO', 'RO-TE-A', 'RU-MO-RE', 'SA-LA-RE', 'SA-LA-TA', 'SA-LA-TO', 'SA-LI-RE',
+  'SA-LU-TA', 'SA-LU-TE', 'SA-PO-NE', 'SA-PO-RE', 'SE-RA-TA', 'SE-RE-NA', 'SE-RE-NO', 'SO-LA-RE',
+  'SU-PE-RA', 'TE-NE-RE', 'TE-NE-RO', 'TE-SO-RO', 'TI-RA-RE', 'TO-PI-NO', 'U-MA-NO', 'U-NI-RE',
+  'U-RA-NO', 'U-SA-RE', 'U-TI-LE', 'SA-LA-ME', 'PE-LO-SO', 'PA-PI-RO', 'PA-LA', 'PE-NA',
+  'PO-SA', 'LI-MI-TE', 'MI-NU-TI', 'BA-NA-NA', 'BA-NA-NE', 'BA-RE-NA', 'BA-RA-RE', 'BA-SA-LE',
+  'BA-SA-RE', 'BA-TA-TA', 'BE-NE', 'BE-RE', 'BI-BI-TA', 'BI-BI-TE', 'BO-A', 'BO-LE-TO',
+  'BO-LO', 'BU-TA-NO', 'BU-LI-NO', 'A-BI-TO', 'A-BI-TA', 'A-BA-TE', 'SA-BA-TO', 'SU-BI-TO',
+  'SU-BI-RE', 'RU-BA-RE', 'RU-BA-TO', 'TA-BA-RO', 'LO-BO', 'LO-BI', 'LI-BA-RE', 'RU-BI-NO',
+  'RU-BA', 'A-BI-TI', 'PA-RA-RE', 'PA-RE-RE', 'PA-RE-TE', 'MO-RA-LE', 'MO-LE', 'TA-LA-RE',
+  'TA-TA', 'TO-TA-LE', 'RA-NE', 'RA-MI', 'RO-SE', 'SE-MI', 'SE-PA-RA', 'SE-RA-TE',
+  'SE-TE', 'SA-LI-TA', 'SA-LI-TE', 'SA-LU-TO', 'SA-LU-TI', 'SA-LA-MI', 'SA-PO-NI', 'MA-TI-TE',
+  'LI-MO-NI', 'PA-NI-NI', 'MO-NE-TE', 'MA-NI', 'ME-LE', 'PE-RE', 'NA-SI', 'PI-NI',
+  'TO-PI', 'TE-LE', 'A-SI-NI', 'U-MA-NI', 'A-RE-NE', 'O-PE-RE', 'MI-RA-RE', 'MI-RA-TA',
+  'MI-RA-TO', 'MI-NA', 'MI-NE', 'MI-SU-RA', 'MU-LI-NI', 'MU-RA', 'MU-RI', 'MO-TO-RI',
+  'PA-RE', 'TI-RA', 'TE-MI', 'TE-ME-RE', 'TE-SO-RI', 'PO-TA-TO', 'PU-LI-TA', 'PU-LI-TI',
+  'RE-MA', 'RE-MI', 'RI-PE-TA', 'RI-SA-LI', 'NO-TE', 'NO-TA-RE', 'U-SA-TA', 'U-SA-TO',
+  'U-SO', 'U-SI', 'U-TI-LI', 'A-MA-TI', 'A-MA-TA', 'A-MA-TO', 'A-MA-TE', 'O-SA-RE',
+].map(word => [word]);
+const pictureSheets = [
+  {
+    file: 'parole-1.webp', columns: 5, rows: 4, cards: {
+      'BA-NA-NA': [0, 'Una banana gialla'],
+      'BE-RE': [7, 'Un bambino beve da un bicchiere'],
+      'SA-LU-TA': [8, 'Una persona saluta con la mano'],
+      'SA-LU-TO': [8, 'Una persona saluta con la mano'],
+      'LU-NA': [10, 'Luna nel cielo notturno'],
+      'RA-NA': [11, 'Una rana verde'],
+      'ME-LA': [12, 'Una mela rossa'],
+      'PE-RA': [13, 'Una pera verde'],
+      'TO-PO': [14, 'Un piccolo topo'],
+      'TO-PI-NO': [14, 'Un piccolo topo'],
+      'A-PE': [15, 'Un’ape'],
+      'LI-MO-NE': [16, 'Un limone giallo'],
+      'PA-NE': [17, 'Pane appena sfornato'],
+      'SA-PO-NE': [18, 'Una saponetta'],
+      'MA-TI-TA': [19, 'Una matita di legno']
+    }
+  },
+  {
+    file: 'parole-2.webp', columns: 4, rows: 4, cards: {
+      'RE-MO': [1, 'Un remo di legno'],
+      'A-SI-NO': [2, 'Un asino'],
+      'PA-LA': [3, 'Una pala'],
+      'RA-PA': [7, 'Una rapa bianca e viola'],
+      'TE-LA': [9, 'Un pezzo di tela intrecciata'],
+      'MO-NE-TA': [11, 'Una moneta dorata'],
+      'MU-LI-NO': [13, 'Un mulino a vento'],
+      'PI-LA': [14, 'Una pila'],
+      'PI-NO': [15, 'Un pino']
+    }
+  },
+  {
+    file: 'parole-3.webp', columns: 4, rows: 4, cards: {
+      'BI-BI-TA': [0, 'Un bicchiere con una bibita arancione'],
+      'BO-A': [1, 'Un serpente boa'],
+      'BA-NA-NE': [2, 'Un casco di banane'],
+      'RU-BI-NO': [3, 'Un rubino rosso'],
+      'NA-SO': [4, 'Un naso'],
+      'MA-NO': [5, 'Una mano aperta'],
+      'MA-RE': [6, 'Il mare con le onde'],
+      'SO-LE': [7, 'Il sole nel cielo'],
+      'PA-TA-TE': [8, 'Tre patate'],
+      'I-SO-LA': [9, 'Un’isola con le palme'],
+      'RO-SA': [10, 'Una rosa rosa'],
+      'BA-TA-TA': [11, 'Una patata dolce a polpa arancione'],
+      'RI-SO': [12, 'Una ciotola di riso'],
+      'PA-NI-NO': [14, 'Un panino con il formaggio']
+    }
+  }
 ];
-const syllables = [...'AEIOU', ...[...'MNSTPRL'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
+const illustratedWords = new Set(pictureSheets.flatMap(sheet => Object.keys(sheet.cards)));
+const syllables = [...'AEIOU', ...[...'BMNSTPRL'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
 const modes = {
   build: ['Metti in ordine le sillabe', 'Ascolta la parola. Tocca le sillabe nell’ordine giusto.'],
   write: ['Scrivi la parola', 'Ascolta, ripeti a voce alta e scrivi la parola tutta unita.'],
@@ -105,6 +113,7 @@ const modeButtons = [...document.querySelectorAll('[data-mode]')];
 let mode = 'build';
 let level = 0;
 let unlocked = 0;
+let drawnWords = [];
 let deck = [];
 let turn = 0;
 let total = 0;
@@ -127,6 +136,7 @@ function stopAudio() {
   audioRun++;
   speech?.cancel();
   $('audioStatus').hidden = true;
+  $('audioWord').hidden = true;
 }
 
 function play(parts, language = 'it') {
@@ -136,9 +146,13 @@ function play(parts, language = 'it') {
     if (run !== audioRun) return;
     $('audioStatus').textContent = language === 'en'
       ? 'La voce inglese non è disponibile. Usa la parola scritta per continuare.'
-      : 'La voce italiana non è disponibile. Prova con un altro browser o dispositivo.';
+      : 'La voce italiana non è disponibile. Leggi la parola qui sotto per continuare.';
     $('audioStatus').hidden = false;
     if (language === 'en') $('colorHint').hidden = false;
+    else {
+      $('audioWord').textContent = deck[turn][0].replaceAll('-', '');
+      $('audioWord').hidden = false;
+    }
   };
   if (!speech || !window.SpeechSynthesisUtterance) return unavailable();
   const voices = speech.getVoices();
@@ -196,7 +210,7 @@ function updateRewards() {
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      total, unlocked, level, mode, turn, solved, deck: deck.map(([word]) => word)
+      total, unlocked, level, mode, turn, solved, drawnWords, deck: deck.map(([word]) => word)
     }));
   } catch {
     $('storageStatus').textContent = 'Il browser non riesce a salvare i progressi.';
@@ -210,6 +224,10 @@ function restoreProgress() {
         !Number.isInteger(saved.unlocked) || saved.unlocked < 0 || saved.unlocked > levels.length) return false;
     total = saved.total;
     unlocked = saved.unlocked;
+    if (Array.isArray(saved.drawnWords)) {
+      const knownWords = new Set(words.map(([word]) => word));
+      drawnWords = [...new Set(saved.drawnWords.filter(word => knownWords.has(word)))];
+    }
     if (!Number.isInteger(saved.level) || saved.level < -1 || saved.level >= levels.length ||
         saved.level > unlocked || !Array.isArray(saved.deck)) return false;
     const expectedMode = levels[saved.level]?.mode;
@@ -222,12 +240,42 @@ function restoreProgress() {
     mode = saved.mode;
     level = saved.level;
     deck = restored;
+    if (mode !== 'colors') rememberWords(deck);
     turn = saved.turn;
     solved = saved.solved === true;
     return true;
   } catch {
     return false;
   }
+}
+
+function rememberWords(entries) {
+  const keys = entries.map(([word]) => word);
+  drawnWords = [...drawnWords.filter(word => !keys.includes(word)), ...keys];
+}
+
+function draw(pool, count) {
+  const [withB, withoutB] = [
+    pool.filter(([word]) => word.includes('B')),
+    pool.filter(([word]) => !word.includes('B'))
+  ];
+  function take(entries, size) {
+    const unseen = shuffle(entries.filter(([word]) => !drawnWords.includes(word)));
+    if (unseen.length >= size) return unseen.slice(0, size);
+    const oldest = entries.filter(([word]) => drawnWords.includes(word))
+      .sort(([first], [second]) => drawnWords.indexOf(first) - drawnWords.indexOf(second));
+    return [...unseen, ...oldest].slice(0, size);
+  }
+  const bCount = Math.min(withB.length, Math.max(1, count / 4));
+  const picked = [...take(withB, bCount), ...take(withoutB, count - bCount)];
+  if (mode !== 'listen' && !picked.some(([word]) => illustratedWords.has(word))) {
+    const illustrated = shuffle(pool.filter(([word]) => illustratedWords.has(word) && !drawnWords.includes(word)))[0];
+    if (illustrated) {
+      const index = illustrated[0].includes('B') ? 0 : bCount;
+      picked[index] = illustrated;
+    }
+  }
+  return picked;
 }
 
 function start(nextLevel, practiceMode, initial = false) {
@@ -237,15 +285,32 @@ function start(nextLevel, practiceMode, initial = false) {
   solved = false;
   if (mode === 'colors') {
     deck = [...shuffle(colors), ...shuffle(colors)];
-  } else if (level === 0 || level === 1) {
-    const pool = level === 0 ? twoSyllables : threeSyllables;
-    deck = initial ? [pool[0], ...shuffle(pool.slice(1)).slice(0, roundSize - 1)] : shuffle(pool).slice(0, roundSize);
   } else {
     const half = roundSize / 2;
-    deck = shuffle([...shuffle(twoSyllables).slice(0, half), ...shuffle(threeSyllables).slice(0, half)]);
+    const entries = level === 0 ? draw(twoSyllables, roundSize)
+      : level === 1 ? draw(threeSyllables, roundSize)
+      : [...draw(twoSyllables, half), ...draw(threeSyllables, half)];
+    deck = shuffle(entries);
+    rememberWords(deck);
   }
   render(!initial);
   saveProgress();
+}
+
+function showPicture(word) {
+  const picture = $('picture');
+  const sheet = pictureSheets.find(item => Object.hasOwn(item.cards, word));
+  picture.hidden = mode === 'listen' || !sheet;
+  picture.setAttribute('aria-hidden', String(picture.hidden));
+  if (picture.hidden) return;
+  const [tile, description] = sheet.cards[word];
+  const column = tile % sheet.columns;
+  const row = Math.floor(tile / sheet.columns);
+  picture.style.backgroundImage = 'url("' + sheet.file + '")';
+  picture.style.backgroundSize = sheet.columns * 100 + '% ' + sheet.rows * 100 + '%';
+  picture.style.backgroundPosition = column * 100 / (sheet.columns - 1) + '% ' + row * 100 / (sheet.rows - 1) + '%';
+  picture.setAttribute('role', 'img');
+  picture.setAttribute('aria-label', description);
 }
 
 function render(focus) {
@@ -253,7 +318,7 @@ function render(focus) {
   selected = [];
   updateRewards();
   modeButtons.forEach(item => item.setAttribute('aria-pressed', String(level === -1 && item.dataset.mode === mode)));
-  const [split, picture, description] = deck[turn];
+  const [split] = deck[turn];
   const parts = split.split('-');
   const word = parts.join('');
   $('position').textContent = 'Parola ' + (turn + 1) + ' di ' + deck.length;
@@ -275,11 +340,7 @@ function render(focus) {
   $('hear').textContent = '🔊 Ascolta la parola';
   $('task').textContent = modes[mode][0];
   $('instruction').textContent = modes[mode][1];
-  $('picture').hidden = mode === 'listen';
-  $('picture').textContent = picture;
-  $('picture').setAttribute('aria-label', description);
-  $('picture').setAttribute('role', 'img');
-  $('picture').setAttribute('aria-hidden', String(mode === 'listen'));
+  showPicture(split);
   $('hear').onclick = () => play([word]);
   $('slow').onclick = () => play(parts);
   if (mode === 'build') {

@@ -27,7 +27,8 @@ section { background: #fff; border: 2px solid #e8ddf8; border-radius: 1.65rem; p
 .round { display: flex; align-items: center; justify-content: center; gap: .65rem; color: #594575; font-weight: 750; }
 progress { width: min(30%, 110px); }
 h2 { font-size: clamp(1.45rem, 5.5vw, 2rem); margin: .55rem 0 .2rem; }
-#picture { display: grid; place-items: center; width: 126px; aspect-ratio: 1.25; margin: .65rem auto; background: #fff0bd; border-radius: 32% 36% 31% 40%; font-size: 4.15rem; line-height: 1; }
+#picture { width: clamp(120px, 30vw, 168px); aspect-ratio: 1; margin: .65rem auto; border-radius: 1rem; background-color: #f0ecf6; background-repeat: no-repeat; }
+#audioWord { color: #492685; font-size: 1.4rem; font-weight: 850; }
 .audio, .tiles, .slots, .writing { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
 .pill { background: #eee5fc; color: #472879; padding: .4rem .7rem; }
 #audioStatus { color: #694610; }

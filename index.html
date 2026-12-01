@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ascolta, componi e scrivi le tue prime parole.">
 <title>Sillabe in gioco</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script src="game.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="game.js?v=3" defer></script>
 </head>
 <body>
 <header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 stelle</div></header>
@@ -28,6 +28,7 @@
       <button id="slow" class="pill">🐢 Ascolta le sillabe</button>
     </div>
     <p id="audioStatus" role="status" hidden></p>
+    <p id="audioWord" aria-live="polite" hidden></p>
     <div id="exercise"></div>
     <p id="feedback" role="status"></p>
     <div class="actions">
@@ -40,7 +41,7 @@
     <ul id="stickers"></ul>
     <p id="storageStatus"></p>
   </section>
-  <footer>Con le vocali e le lettere <strong>M · N · S · T · P · R · L</strong></footer>
+  <footer>Con le vocali e le lettere <strong>B · M · N · S · T · P · R · L</strong></footer>
 </main>
 </body>
 </html>
