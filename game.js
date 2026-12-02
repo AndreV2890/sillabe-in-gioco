@@ -202,6 +202,20 @@ const twoSyllables = words.filter(([word]) => word.split('-').length === 2);
 const threeSyllables = words.filter(([word]) => word.split('-').length === 3);
 const $ = id => document.getElementById(id);
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
+const matchWords = [
+  'A-LA', 'A-PE', 'A-BE-TE', 'A-BI-TO', 'A-SI-NO', 'BA-LE-NA', 'BA-NA-NA',
+  'BA-RI-LE', 'BA-U-LE', 'BI-BI-TA', 'BI-RO', 'BO-A', 'I-SO-LA', 'LA-MA',
+  'LA-NA', 'LI-MO-NE', 'LU-NA', 'MA-NO', 'MA-RE', 'MA-TI-TA', 'ME-LA',
+  'MO-NE-TA', 'MO-RA', 'MO-TO', 'MU-LI-NO', 'MU-RO', 'NA-SO', 'PA-LA',
+  'PA-LO', 'PA-NE', 'PA-NI-NO', 'PA-TA-TA', 'PE-PE', 'PE-RA', 'PI-LA',
+  'PI-NO', 'PU-MA', 'RA-MO', 'RA-NA', 'RA-PA', 'RE-MO', 'RE-TE', 'RI-SO',
+  'RO-SA', 'RU-BI-NO', 'SA-PO-NE', 'SE-ME', 'SO-LE', 'TA-NA', 'TE-SO-RO',
+  'TO-PO', 'TO-RO'
+];
+const matchSize = 4;
+let matching = false;
+let matchRound = null;
+let chosenPhoto = null;
 let mode = 'build';
 let level = 0;
 let unlocked = 0;
@@ -278,7 +292,8 @@ function button(label, className, action) {
 const levelButtons = levels.map((entry, index) => {
   const label = index === levels.length - 1 ? 'Bonus · ' + entry.title : (index + 1) + '. ' + entry.title;
   return button(label, 'level', () => {
-    if (index !== level) start(index);
+    if (matching && index === level) leaveMatching();
+    else if (index !== level) start(index);
   });
 });
 $('levels').append(...levelButtons);
@@ -287,7 +302,7 @@ function updateRewards() {
   $('stars').textContent = '⭐ ' + total + (total === 1 ? ' stella' : ' stelle');
   levelButtons.forEach((element, index) => {
     element.disabled = index > unlocked;
-    element.setAttribute('aria-pressed', String(index === level));
+    element.setAttribute('aria-pressed', String(!matching && index === level));
   });
   $('stickers').replaceChildren(...levels.map((entry, index) => {
     const sticker = document.createElement('li');
@@ -302,7 +317,7 @@ function updateRewards() {
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      total, unlocked, level, mode, turn, solved, drawnWords, illustratedOpening: true, deck: deck.map(([word]) => word)
+      total, unlocked, level, mode, turn, solved, drawnWords, matching, matchRound, illustratedOpening: true, deck: deck.map(([word]) => word)
     }));
   } catch {
     $('storageStatus').textContent = 'Il browser non riesce a salvare i progressi.';
@@ -316,6 +331,16 @@ function restoreProgress() {
         !Number.isInteger(saved.unlocked) || saved.unlocked < 0 || saved.unlocked > levels.length) return false;
     total = saved.total;
     unlocked = saved.unlocked;
+    const pair = saved.matchRound;
+    if (Array.isArray(pair?.words) && pair.words.length === matchSize &&
+        new Set(pair.words).size === matchSize && pair.words.every(word => matchWords.includes(word)) &&
+        Array.isArray(pair.photos) && pair.photos.length === matchSize &&
+        new Set(pair.photos).size === matchSize && pair.photos.every(word => pair.words.includes(word)) &&
+        Array.isArray(pair.matched) && new Set(pair.matched).size === pair.matched.length &&
+        pair.matched.every(word => pair.words.includes(word))) {
+      matchRound = pair;
+      matching = saved.matching === true;
+    }
     if (Array.isArray(saved.drawnWords)) {
       const knownWords = new Set(words.map(([word]) => word));
       drawnWords = [...new Set(saved.drawnWords.filter(word => knownWords.has(word)))];
@@ -396,6 +421,7 @@ function ensurePicture(first) {
 }
 
 function start(nextLevel, practiceMode, initial = false) {
+  matching = false;
   level = nextLevel;
   mode = levels[level]?.mode ?? practiceMode;
   turn = 0;
@@ -421,6 +447,10 @@ function showPicture(word) {
   picture.hidden = mode === 'listen' || !sheet;
   picture.setAttribute('aria-hidden', String(picture.hidden));
   if (picture.hidden) return;
+  paintPhoto(picture, sheet, word);
+}
+
+function paintPhoto(picture, sheet, word) {
   const [tile, description] = sheet.cards[word];
   const column = tile % sheet.columns;
   const row = Math.floor(tile / sheet.columns);
@@ -435,7 +465,7 @@ function render(focus) {
   stopAudio();
   selected = [];
   updateRewards();
-  modeButtons.forEach(item => item.setAttribute('aria-pressed', String(level === -1 && item.dataset.mode === mode)));
+  updateItalianPanels();
   const [split] = deck[turn];
   const parts = split.split('-');
   const word = parts.join('');
@@ -622,10 +652,187 @@ $('next').onclick = () => {
 };
 $('replay').onclick = () => start(level);
 modeButtons.forEach(item => item.onclick = () => {
-  if (level !== -1 || mode !== item.dataset.mode) start(-1, item.dataset.mode);
+  if (matching && level === -1 && mode === item.dataset.mode) leaveMatching();
+  else if (level !== -1 || mode !== item.dataset.mode) start(-1, item.dataset.mode);
 });
-if (restoreProgress()) render(false);
-else start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
+
+function updateItalianPanels() {
+  $('matching').hidden = !matching;
+  $('word-exercise').hidden = matching;
+  $('open-match').setAttribute('aria-pressed', String(matching));
+  modeButtons.forEach(item => {
+    item.setAttribute('aria-pressed', String(!matching && level === -1 && item.dataset.mode === mode));
+  });
+}
+
+function leaveMatching() {
+  matching = false;
+  render(true);
+  saveProgress();
+}
+
+function newMatchRound() {
+  const previous = matchRound?.words ?? [];
+  const available = matchWords.filter(word => !previous.includes(word));
+  const bWord = shuffle(available.filter(word => word.includes('B')))[0];
+  const roundWords = shuffle([bWord, ...shuffle(available.filter(word => word !== bWord)).slice(0, matchSize - 1)]);
+  const photos = shuffle(roundWords);
+  if (photos.every((word, index) => word === roundWords[index])) photos.push(photos.shift());
+  matchRound = { words: roundWords, photos, matched: [] };
+  chosenPhoto = null;
+}
+
+function photoElement(word) {
+  const photo = document.createElement('span');
+  photo.className = 'match-photo';
+  paintPhoto(photo, pictureSheets.find(sheet => Object.hasOwn(sheet.cards, word)), word);
+  return photo;
+}
+
+function renderMatching(message = '') {
+  updateItalianPanels();
+  updateRewards();
+  const { words, photos, matched } = matchRound;
+  $('match-count').textContent = matched.length + ' di ' + matchSize + ' coppie';
+  $('match-progress').value = matched.length;
+  $('match-next').hidden = matched.length !== matchSize;
+  $('match-feedback').textContent = message || (matched.length === matchSize ? 'Giro completato! 🎉' : '');
+  $('match-cards').replaceChildren(...photos.map((word, index) => {
+    const card = button('', 'match-card', () => {
+      chosenPhoto = chosenPhoto === word ? null : word;
+      refreshPhotoSelection();
+      $('match-feedback').textContent = chosenPhoto ? 'Ora tocca la parola giusta.' : '';
+    });
+    card.dataset.photo = word;
+    card.style.gridColumn = String(index + 1);
+    if (matched.includes(word)) {
+      card.disabled = true;
+      card.hidden = true;
+    } else {
+      const photo = photoElement(word);
+      card.setAttribute('aria-label', photo.getAttribute('aria-label'));
+      photo.setAttribute('aria-hidden', 'true');
+      card.append(photo);
+      enablePhotoDrag(card, word);
+    }
+    return card;
+  }));
+  $('match-targets').replaceChildren(...words.map(word => {
+    const found = matched.includes(word);
+    const target = button('', 'match-target', () => submitMatch(chosenPhoto, word));
+    target.dataset.matchWord = word;
+    target.disabled = found;
+    const slot = found ? photoElement(word) : document.createElement('span');
+    slot.classList.add('match-slot');
+    slot.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = word.replaceAll('-', '');
+    target.append(slot, label);
+    if (found) target.setAttribute('aria-label', label.textContent + ', abbinata');
+    return target;
+  }));
+  refreshPhotoSelection();
+}
+
+function refreshPhotoSelection() {
+  for (const card of $('match-cards').children) {
+    card.setAttribute('aria-pressed', String(card.dataset.photo === chosenPhoto));
+  }
+}
+
+function submitMatch(photo, word) {
+  const { matched } = matchRound;
+  if (matched.includes(word) || matched.includes(photo)) return;
+  if (!photo || photo !== word) {
+    $('match-feedback').textContent = photo ? 'Rileggi la parola e riprova.' : 'Scegli una foto prima.';
+    return;
+  }
+  matched.push(word);
+  chosenPhoto = null;
+  total++;
+  saveProgress();
+  const finished = matched.length === matchSize;
+  renderMatching(finished ? 'Giro completato! 🎉' : 'Ben fatto! ⭐');
+  const focus = finished ? $('match-next') : $('match-cards').querySelector('button:not([hidden])');
+  focus?.focus();
+}
+
+function enablePhotoDrag(card, word) {
+  let drag = null;
+  let suppressClick = false;
+  const select = card.onclick;
+  card.onclick = event => {
+    if (!suppressClick || !event.detail) select();
+    suppressClick = false;
+  };
+
+  function targetAt(event) {
+    return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-match-word]:enabled');
+  }
+
+  card.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
+    card.setPointerCapture(event.pointerId);
+  };
+  card.onpointermove = event => {
+    if (event.pointerId !== drag?.id) return;
+    if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+    if (!drag.ghost) {
+      drag.ghost = photoElement(word);
+      drag.ghost.classList.add('match-ghost');
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      document.body.append(drag.ghost);
+    }
+    drag.ghost.style.left = event.clientX + 'px';
+    drag.ghost.style.top = event.clientY + 'px';
+    drag.target?.classList.remove('match-over');
+    drag.target = targetAt(event);
+    drag.target?.classList.add('match-over');
+  };
+
+  function finishDrag(event, dropped) {
+    if (event.pointerId !== drag?.id) return;
+    const moved = Boolean(drag.ghost);
+    const target = moved && dropped ? targetAt(event) : null;
+    drag.ghost?.remove();
+    drag.target?.classList.remove('match-over');
+    drag = null;
+    suppressClick = moved;
+    if (target) {
+      chosenPhoto = word;
+      refreshPhotoSelection();
+      submitMatch(word, target.dataset.matchWord);
+    }
+  }
+
+  card.onpointerup = event => finishDrag(event, true);
+  card.onpointercancel = event => finishDrag(event, false);
+  card.onlostpointercapture = event => finishDrag(event, false);
+}
+
+$('open-match').onclick = () => {
+  if (matching) return;
+  matching = true;
+  stopAudio();
+  if (!matchRound) newMatchRound();
+  renderMatching();
+  saveProgress();
+  $('match-task').focus();
+};
+$('match-next').onclick = () => {
+  newMatchRound();
+  renderMatching();
+  saveProgress();
+  $('match-task').focus();
+};
+if (restoreProgress()) {
+  render(false);
+  if (matching) renderMatching();
+} else {
+  start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
+}
 
 // Matematica
 {
@@ -690,7 +897,7 @@ else start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
       renderMath(focus);
     } else {
       updateRewards();
-      if (focus) $('task').focus();
+      if (focus) $(matching ? 'match-task' : 'task').focus();
     }
     saveMath();
   }
