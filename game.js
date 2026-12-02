@@ -713,7 +713,11 @@ function renderMatching(message = '') {
       card.setAttribute('aria-label', photo.getAttribute('aria-label'));
       photo.setAttribute('aria-hidden', 'true');
       card.append(photo);
-      enablePhotoDrag(card, word);
+      enableMatchDrag(card, '[data-match-word]:enabled', () => photoElement(word), target => {
+        chosenPhoto = word;
+        refreshPhotoSelection();
+        submitMatch(word, target.dataset.matchWord);
+      });
     }
     return card;
   }));
@@ -757,7 +761,7 @@ function submitMatch(photo, word) {
   focus?.focus();
 }
 
-function enablePhotoDrag(card, word) {
+function enableMatchDrag(card, selector, createGhost, drop) {
   let drag = null;
   let suppressClick = false;
   const select = card.onclick;
@@ -767,7 +771,7 @@ function enablePhotoDrag(card, word) {
   };
 
   function targetAt(event) {
-    return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-match-word]:enabled');
+    return document.elementFromPoint(event.clientX, event.clientY)?.closest(selector);
   }
 
   card.onpointerdown = event => {
@@ -780,7 +784,7 @@ function enablePhotoDrag(card, word) {
     if (event.pointerId !== drag?.id) return;
     if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
     if (!drag.ghost) {
-      drag.ghost = photoElement(word);
+      drag.ghost = createGhost();
       drag.ghost.classList.add('match-ghost');
       drag.ghost.setAttribute('aria-hidden', 'true');
       document.body.append(drag.ghost);
@@ -800,11 +804,7 @@ function enablePhotoDrag(card, word) {
     drag.target?.classList.remove('match-over');
     drag = null;
     suppressClick = moved;
-    if (target) {
-      chosenPhoto = word;
-      refreshPhotoSelection();
-      submitMatch(word, target.dataset.matchWord);
-    }
+    if (target) drop(target);
   }
 
   card.onpointerup = event => finishDrag(event, true);
@@ -841,7 +841,8 @@ if (restoreProgress()) {
   const skills = {
     count: ['Quanti pallini ci sono?', 'Conta i pallini e tocca la cifra giusta.'],
     digit: ['Scrivi la cifra', 'Leggi la parola e scrivi il numero in cifre.'],
-    name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.']
+    name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.'],
+    match: ['Abbina le quantità', 'Conta gli oggetti. Trascina la cifra giusta sul gruppo, oppure tocca prima la cifra e poi il gruppo.']
   };
   const key = 'sillabe-in-gioco-math-v1';
   const subjectButtons = { italian: $('subject-italian'), math: $('subject-math') };
@@ -849,10 +850,20 @@ if (restoreProgress()) {
   let subject = 'italian';
   let skill = 'count';
   const rounds = {};
+  const objects = [
+    ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana']
+  ];
   let stars = 0;
+  let quantityRound = null;
+  let chosenDigit = null;
 
   function newMathRound() {
     return { order: shuffle(numbers), index: 0, solved: false };
+  }
+
+  function isNumberOrder(order) {
+    return Array.isArray(order) && order.length === numbers.length &&
+      numbers.every(number => order.includes(number));
   }
 
   function restoreMath() {
@@ -862,10 +873,13 @@ if (restoreProgress()) {
       if (saved.subject === 'math') subject = 'math';
       if (Object.hasOwn(skills, saved.skill)) skill = saved.skill;
       if (Number.isSafeInteger(saved.stars) && saved.stars >= 0) stars = saved.stars;
-      for (const id of Object.keys(skills)) {
+      const quantity = saved.quantityRound;
+      if (isNumberOrder(quantity?.groups) && isNumberOrder(quantity.digits) &&
+          Array.isArray(quantity.matched) && new Set(quantity.matched).size === quantity.matched.length &&
+          quantity.matched.every(number => numbers.includes(number))) quantityRound = quantity;
+      for (const id of ['count', 'digit', 'name']) {
         const round = saved.rounds?.[id];
-        if (Array.isArray(round?.order) && round.order.length === numbers.length &&
-            numbers.every(number => round.order.includes(number)) &&
+        if (isNumberOrder(round?.order) &&
             Number.isInteger(round.index) && round.index >= 0 && round.index < numbers.length &&
             typeof round.solved === 'boolean') rounds[id] = round;
       }
@@ -876,7 +890,7 @@ if (restoreProgress()) {
 
   function saveMath() {
     try {
-      localStorage.setItem(key, JSON.stringify({ subject, skill, stars, rounds }));
+      localStorage.setItem(key, JSON.stringify({ subject, skill, stars, rounds, quantityRound }));
     } catch {
       // Continue this session even if browser storage is unavailable.
     }
@@ -903,9 +917,6 @@ if (restoreProgress()) {
   }
 
   function renderMath(focus) {
-    const round = rounds[skill] ??= newMathRound();
-    const number = round.order[round.index];
-    const name = names[number - 1];
     const [title, instruction] = skills[skill];
     mathButtons.forEach(control => {
       control.setAttribute('aria-pressed', String(control.dataset.mathMode === skill));
@@ -913,6 +924,14 @@ if (restoreProgress()) {
     showStars();
     $('math-task').textContent = title;
     $('math-instruction').textContent = instruction;
+    if (focus) $('math-task').focus();
+    if (skill === 'match') {
+      renderQuantities();
+      return;
+    }
+    const round = rounds[skill] ??= newMathRound();
+    const number = round.order[round.index];
+    const name = names[number - 1];
     $('math-position').textContent = 'Esercizio ' + (round.index + 1) + ' di ' + numbers.length;
     $('math-progress').value = round.index;
     $('math-feedback').textContent = '';
@@ -970,7 +989,103 @@ if (restoreProgress()) {
     }
 
     if (round.solved) showMathResult();
-    if (focus) $('math-task').focus();
+  }
+
+  function newQuantityRound() {
+    return { groups: shuffle(numbers), digits: shuffle(numbers), matched: [] };
+  }
+
+  function refreshDigitSelection() {
+    for (const tile of $('math-prompt').firstElementChild.children) {
+      tile.setAttribute('aria-pressed', String(Number(tile.dataset.digit) === chosenDigit));
+    }
+  }
+
+  function renderQuantities(message = '') {
+    const { groups, digits, matched } = quantityRound ??= newQuantityRound();
+    const finished = matched.length === numbers.length;
+    $('math-position').textContent = matched.length + ' di ' + numbers.length + ' gruppi';
+    $('math-progress').value = matched.length;
+    $('math-feedback').className = '';
+    $('math-feedback').textContent = message || (finished ? 'Giro completato! 🎉' : '');
+    $('math-next').hidden = !finished;
+    $('math-next').textContent = 'Nuovo giro';
+
+    const tray = document.createElement('div');
+    tray.className = 'match-cards digit-tray';
+    tray.setAttribute('aria-label', 'Cifre da abbinare');
+    tray.setAttribute('role', 'group');
+    tray.append(...digits.map((digit, index) => {
+      const tile = button(String(digit), 'match-card digit-tile', () => {
+        chosenDigit = chosenDigit === digit ? null : digit;
+        refreshDigitSelection();
+        $('math-feedback').textContent = chosenDigit ? 'Ora tocca il gruppo giusto.' : '';
+      });
+      tile.dataset.digit = String(digit);
+      tile.style.gridColumn = String(index + 1);
+      tile.hidden = matched.includes(digit);
+      if (!tile.hidden) {
+        enableMatchDrag(tile, '[data-quantity]:enabled', () => {
+          const ghost = document.createElement('span');
+          ghost.className = 'digit-ghost';
+          ghost.textContent = String(digit);
+          return ghost;
+        }, target => {
+          chosenDigit = digit;
+          refreshDigitSelection();
+          submitQuantity(Number(target.dataset.quantity));
+        });
+      }
+      return tile;
+    }));
+    $('math-prompt').replaceChildren(tray);
+    refreshDigitSelection();
+
+    const targets = document.createElement('div');
+    targets.className = 'match-targets quantity-targets';
+    targets.append(...groups.map((quantity, index) => {
+      const [symbol, description] = objects[index];
+      const found = matched.includes(quantity);
+      const target = button('', 'match-target quantity-target', () => submitQuantity(quantity));
+      target.dataset.quantity = String(quantity);
+      target.disabled = found;
+      const slot = document.createElement('span');
+      slot.className = 'match-slot quantity-slot';
+      slot.setAttribute('aria-hidden', 'true');
+      if (found) {
+        slot.classList.add('filled');
+        slot.textContent = String(quantity);
+      }
+      const group = document.createElement('span');
+      group.className = 'quantity-objects';
+      for (let count = 0; count < quantity; count++) {
+        const item = document.createElement('span');
+        item.textContent = symbol;
+        item.setAttribute('role', 'img');
+        item.setAttribute('aria-label', description);
+        group.append(item);
+      }
+      target.append(slot, group);
+      return target;
+    }));
+    $('math-answer').replaceChildren(targets);
+  }
+
+  function submitQuantity(quantity) {
+    if (quantityRound.matched.includes(quantity)) return;
+    if (chosenDigit !== quantity) {
+      $('math-feedback').textContent = chosenDigit ? 'Conta ancora, un oggetto alla volta.' : 'Scegli una cifra prima.';
+      return;
+    }
+    quantityRound.matched.push(quantity);
+    chosenDigit = null;
+    stars++;
+    saveMath();
+    showStars();
+    const finished = quantityRound.matched.length === numbers.length;
+    renderQuantities(finished ? 'Giro completato! 🎉' : 'Ben fatto! ⭐');
+    const next = finished ? $('math-next') : $('math-prompt').querySelector('button:not([hidden])');
+    next?.focus();
   }
 
   function checkMath(correct) {
@@ -1001,6 +1116,13 @@ if (restoreProgress()) {
   }
 
   $('math-next').onclick = () => {
+    if (skill === 'match') {
+      quantityRound = newQuantityRound();
+      chosenDigit = null;
+      renderMath(true);
+      saveMath();
+      return;
+    }
     const round = rounds[skill];
     if (round.index === numbers.length - 1) rounds[skill] = newMathRound();
     else {
