@@ -301,17 +301,14 @@ function play(parts, language = 'it') {
     ?? suitable.find(item => item.lang.toLowerCase() === preferred)
     ?? suitable[0];
   if (!voice && voices.length) return unavailable();
-  function say(index) {
-    if (run !== audioRun || index >= parts.length) return;
-    const utterance = new SpeechSynthesisUtterance(parts[index].toLowerCase());
-    utterance.lang = voice?.lang ?? (language === 'en' ? 'en-GB' : 'it-IT');
-    if (voice) utterance.voice = voice;
-    utterance.rate = parts.length > 1 ? .72 : .87;
-    utterance.onend = () => setTimeout(() => say(index + 1), 320);
-    utterance.onerror = unavailable;
-    speech.speak(utterance);
-  }
-  say(0);
+  const segmented = parts.length > 1;
+  const text = segmented ? parts.join(', ') + '. ' + parts.join('') + '.' : parts[0];
+  const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+  utterance.lang = voice?.lang ?? (language === 'en' ? 'en-GB' : 'it-IT');
+  if (voice) utterance.voice = voice;
+  utterance.rate = segmented ? .76 : .87;
+  utterance.onerror = unavailable;
+  speech.speak(utterance);
 }
 
 speech?.getVoices();

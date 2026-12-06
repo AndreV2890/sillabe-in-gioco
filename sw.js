@@ -1,6 +1,9 @@
+---
+layout: null
+---
 'use strict';
 
-importScripts('./offline.js');
+const releaseVersion = '{{ site.time | date: "%Y.%m.%d.%H%M%S" }}';
 
 const cachePrefix = 'sillabe-in-gioco-shell-';
 const cacheName = cachePrefix + releaseVersion;
@@ -8,7 +11,7 @@ const scopedUrl = path => new URL(path, self.registration.scope);
 const home = scopedUrl('./');
 const entry = scopedUrl('index.html');
 const resources = [
-  'index.html', 'style.css', 'game.js', 'offline.js', 'site.webmanifest',
+  'index.html', 'style.css', 'game.js', 'offline.js', 'site.webmanifest', 'release.json',
   'apple-touch-icon.png', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png',
   ...Array.from({ length: 9 }, (_, i) => 'parole-' + (i + 1) + '.webp')
 ];
@@ -24,6 +27,9 @@ self.addEventListener('install', event => {
       download.searchParams.set('release', String(releaseVersion));
       const response = await fetch(download.href, { cache: 'reload' });
       if (!response.ok) throw new Error('Risorsa offline non disponibile: ' + path);
+      if (path === 'release.json' && (await response.clone().json()).version !== releaseVersion) {
+        throw new Error('La versione pubblicata non è ancora completa.');
+      }
       return [url.href, response];
     }));
     await Promise.all(entries.map(([url, response]) => cache.put(url, response)));
