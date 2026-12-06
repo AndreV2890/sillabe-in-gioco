@@ -6,9 +6,10 @@ if (location.protocol !== 'file:') {
   fetch('./release.json', { cache: 'no-store' }).then(response => {
     if (!response.ok) throw new Error('Versione non disponibile');
     return response.json();
-  }).then(({ version }) => {
+  }).then(({ version, number }) => {
     if (/^\d{4}\.\d{2}\.\d{2}\.\d{6}$/.test(version)) {
-      versionLabel.textContent = 'Versione ' + version;
+      versionLabel.textContent = 'Versione ' + (Number.isSafeInteger(number) ? number : version);
+      versionLabel.title = 'Compilazione ' + version;
     }
   }).catch(() => {});
 }

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Increment the visible release number when the Pages source is committed.
+git diff --cached --quiet -- . ':(exclude)release.json' ':(exclude).githooks/**' && exit 0
+git diff --quiet -- release.json || {
+  echo "Stage or set aside unstaged changes to release.json before committing." >&2
+  exit 1
+}
+
+number=$(git show HEAD:release.json | sed -nE 's/^[[:space:]]*"number":[[:space:]]*([0-9]+),$/\1/p')
+number=${number:-9}
+temp=$(mktemp 'release.json.XXXXXX')
+trap 'rm -f "$temp"' EXIT
+sed -E "s/^([[:space:]]*\"number\":[[:space:]]*)[0-9]+,/\1$((number + 1)),/" release.json > "$temp"
+mv "$temp" release.json
+git add -- release.json

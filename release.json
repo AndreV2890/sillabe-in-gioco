@@ -1,4 +1,7 @@
 ---
 layout: null
 ---
-{"version":"{{ site.time | date: "%Y.%m.%d.%H%M%S" }}"}
+{
+  "number": 10,
+  "version": "{{ site.time | date: "%Y.%m.%d.%H%M%S" }}"
+}

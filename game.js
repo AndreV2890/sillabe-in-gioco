@@ -268,9 +268,54 @@ function shuffle(values) {
   return copy;
 }
 
+let syllableContext;
+let syllableAudio;
+const activeSyllables = new Set();
+
+async function playRecordedSyllables(parts, run) {
+  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
+  if (!AudioContext) throw new Error('Audio preregistrato non disponibile');
+  syllableContext ??= new AudioContext();
+  // Resume within the tap event so iPad Safari permits playback.
+  const resumed = syllableContext.resume();
+  syllableAudio ??= Promise.all([
+    fetch('./sillabe-audio.json').then(response => {
+      if (!response.ok) throw new Error('Indice audio non disponibile');
+      return response.json();
+    }),
+    fetch('./sillabe-audio.mp3').then(response => {
+      if (!response.ok) throw new Error('File audio non disponibile');
+      return response.arrayBuffer();
+    }).then(data => syllableContext.decodeAudioData(data))
+  ]).catch(error => {
+    syllableAudio = null;
+    throw error;
+  });
+  const [, [clips, buffer]] = await Promise.all([resumed, syllableAudio]);
+  if (run !== audioRun) return;
+
+  const segments = parts.map(part => clips[part]);
+  if (segments.some(segment => !segment)) throw new Error('Sillaba audio non disponibile');
+  let time = syllableContext.currentTime + .06;
+  for (const [offset, duration] of segments) {
+    const source = syllableContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(syllableContext.destination);
+    source.onended = () => {
+      activeSyllables.delete(source);
+      source.disconnect();
+    };
+    source.start(time, offset, duration);
+    activeSyllables.add(source);
+    time += duration + .35;
+  }
+}
+
 function stopAudio() {
   audioRun++;
   speech?.cancel();
+  for (const source of activeSyllables) source.stop();
+  activeSyllables.clear();
   $('audioStatus').hidden = true;
   $('audioWord').hidden = true;
 }
@@ -278,6 +323,16 @@ function stopAudio() {
 function play(parts, language = 'it') {
   stopAudio();
   const run = audioRun;
+  if (language === 'it' && parts.length > 1) {
+    playRecordedSyllables(parts, run).catch(() => {
+      if (run === audioRun) speakParts(parts, language, run);
+    });
+  } else {
+    speakParts(parts, language, run);
+  }
+}
+
+function speakParts(parts, language, run) {
   const unavailable = () => {
     if (run !== audioRun) return;
     $('audioStatus').textContent = language === 'en'
