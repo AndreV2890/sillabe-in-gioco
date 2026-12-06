@@ -35,6 +35,15 @@ const words = [
   'U-SO', 'U-SI', 'U-TI-LI', 'A-MA-TI', 'A-MA-TA', 'A-MA-TO', 'A-MA-TE', 'O-SA-RE',
   'BA-LE-NA', 'BA-LE-NE', 'BI-RO', 'BA-LE-NO', 'BA-RI-LE', 'BA-U-LE', 'BA-NA-NO', 'A-BE-TE',
   'A-BE-TI',
+  'FA-TA', 'FA-TE', 'FA-RO', 'FA-RI', 'FA-ME', 'FA-SE', 'FA-RE', 'FE-TA',
+  'FI-LA', 'FI-LE', 'FI-LO', 'FI-LI', 'FI-NE', 'FI-NI', 'FO-RO', 'FO-RI',
+  'FO-TO', 'FU-MO', 'FU-NE', 'FU-NI', 'FU-SO', 'FU-SA',
+  'FA-NA-LE', 'FA-NA-LI', 'FA-RI-NA', 'FA-RI-NE', 'FA-MO-SO', 'FA-MO-SA',
+  'FA-TA-LE', 'FA-RE-MO', 'FA-RE-TE', 'FE-LI-NO', 'FE-LI-NA', 'FE-RI-TA',
+  'FE-RI-TO', 'FE-RI-TE', 'FE-RI-TI', 'FE-RI-RE', 'FI-LA-RE', 'FI-LA-TO',
+  'FI-LA-TA', 'FI-LO-NE', 'FI-LO-NI', 'FI-NA-LE', 'FI-NA-LI', 'FI-NI-RE',
+  'FI-NI-TO', 'FI-NI-TA', 'FO-LA-TA', 'FO-RA-RE', 'FO-RA-TO',
+  'FO-RA-TA', 'FU-MA-TA', 'FU-NA-LE', 'FU-TU-RO', 'FU-TU-RA',
 ].map(word => [word]);
 const pictureSheets = [
   {
@@ -176,10 +185,29 @@ const pictureSheets = [
       'PI-NI': [14, 'Due pini'],
       'MO-NE-TE': [15, 'Un gruppo di monete dorate']
     }
+  },
+  {
+    file: 'parole-9.webp', columns: 4, rows: 4, cards: {
+      'FA-TA': [0, 'Una fata con ali e bacchetta'],
+      'FA-RO': [1, 'Un faro sulla costa'],
+      'FE-TA': [2, 'Formaggio feta tagliato a cubetti'],
+      'FI-LA': [3, 'Persone in fila'],
+      'FI-LO': [4, 'Un rocchetto con del filo rosso'],
+      'FO-RO': [5, 'Un foro rotondo in una tavola'],
+      'FO-TO': [6, 'Una foto stampata con un paesaggio'],
+      'FU-MO': [7, 'Fumo grigio che esce da un comignolo'],
+      'FU-NE': [8, 'Una fune arrotolata'],
+      'FU-SO': [9, 'Un fuso di legno per filare'],
+      'FA-NA-LE': [10, 'Un fanale acceso'],
+      'FA-RI-NA': [11, 'Un mucchietto di farina su un tavolo'],
+      'FE-RI-TA': [12, 'Una piccola ferita su un dito'],
+      'FE-LI-NO': [13, 'Un gatto, un piccolo felino'],
+      'FO-RA-RE': [15, 'Una persona usa un trapano per fare un foro']
+    }
   }
 ];
 const illustratedWords = new Set(pictureSheets.flatMap(sheet => Object.keys(sheet.cards)));
-const syllables = [...'AEIOU', ...[...'BMNSTPRL'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
+const syllables = [...'AEIOU', ...[...'BFMNSTPRL'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
 const modes = {
   build: ['Metti in ordine le sillabe', 'Ascolta la parola. Tocca le sillabe nell’ordine giusto.'],
   write: ['Scrivi la parola', 'Ascolta, ripeti a voce alta e scrivi la parola tutta unita.'],
@@ -210,7 +238,9 @@ const matchWords = [
   'PA-LO', 'PA-NE', 'PA-NI-NO', 'PA-TA-TA', 'PE-PE', 'PE-RA', 'PI-LA',
   'PI-NO', 'PU-MA', 'RA-MO', 'RA-NA', 'RA-PA', 'RE-MO', 'RE-TE', 'RI-SO',
   'RO-SA', 'RU-BI-NO', 'SA-PO-NE', 'SE-ME', 'SO-LE', 'TA-NA', 'TE-SO-RO',
-  'TO-PO', 'TO-RO'
+  'TO-PO', 'TO-RO',
+  'FA-TA', 'FA-RO', 'FE-TA', 'FI-LA', 'FI-LO', 'FO-RO', 'FO-TO', 'FU-MO',
+  'FU-NE', 'FU-SO', 'FA-NA-LE', 'FA-RI-NA', 'FE-LI-NO', 'FO-RA-RE'
 ];
 const matchSize = 4;
 let matching = false;
@@ -374,10 +404,9 @@ function rememberWords(entries) {
 }
 
 function draw(pool, count) {
-  const [withB, withoutB] = [
-    pool.filter(([word]) => word.includes('B')),
-    pool.filter(([word]) => !word.includes('B'))
-  ];
+  const withB = pool.filter(([word]) => word.includes('B'));
+  const withF = pool.filter(([word]) => word.includes('F') && !word.includes('B'));
+  const remaining = pool.filter(([word]) => !/[BF]/.test(word));
   function take(entries, size) {
     const unseen = shuffle(entries.filter(([word]) => !drawnWords.includes(word)));
     if (unseen.length >= size) return unseen.slice(0, size);
@@ -386,7 +415,8 @@ function draw(pool, count) {
     return [...unseen, ...oldest].slice(0, size);
   }
   const bCount = Math.min(withB.length, Math.max(1, count / 4));
-  return [...take(withB, bCount), ...take(withoutB, count - bCount)];
+  const fCount = Math.min(withF.length, Math.max(1, count / 4));
+  return [...take(withB, bCount), ...take(withF, fCount), ...take(remaining, count - bCount - fCount)];
 }
 
 function prepareOpening(first) {
@@ -410,7 +440,8 @@ function ensurePicture(first) {
     const [word] = entry;
     return pictured(entry) && !deck.includes(entry) &&
       word.split('-').length === original.split('-').length &&
-      word.includes('B') === original.includes('B');
+      word.includes('B') === original.includes('B') &&
+      word.includes('F') === original.includes('F');
   }));
   const unseen = alternatives.find(([word]) => !drawnWords.includes(word));
   if (unseen) deck[first] = unseen;
@@ -675,7 +706,9 @@ function newMatchRound() {
   const previous = matchRound?.words ?? [];
   const available = matchWords.filter(word => !previous.includes(word));
   const bWord = shuffle(available.filter(word => word.includes('B')))[0];
-  const roundWords = shuffle([bWord, ...shuffle(available.filter(word => word !== bWord)).slice(0, matchSize - 1)]);
+  const fWord = shuffle(available.filter(word => word.includes('F')))[0];
+  const featured = [bWord, fWord];
+  const roundWords = shuffle([...featured, ...shuffle(available.filter(word => !featured.includes(word))).slice(0, matchSize - featured.length)]);
   const photos = shuffle(roundWords);
   if (photos.every((word, index) => word === roundWords[index])) photos.push(photos.shift());
   matchRound = { words: roundWords, photos, matched: [] };
@@ -842,7 +875,8 @@ if (restoreProgress()) {
     count: ['Quanti pallini ci sono?', 'Conta i pallini e tocca la cifra giusta.'],
     digit: ['Scrivi la cifra', 'Leggi la parola e scrivi il numero in cifre.'],
     name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.'],
-    match: ['Abbina le quantità', 'Conta gli oggetti. Trascina la cifra giusta sul gruppo, oppure tocca prima la cifra e poi il gruppo.']
+    match: ['Abbina le quantità', 'Conta gli oggetti. Trascina la cifra giusta sul gruppo, oppure tocca prima la cifra e poi il gruppo.'],
+    order: ['Metti in ordine da 1 a 4', 'Trascina le cifre nelle caselle, dalla più piccola alla più grande. Puoi anche toccare una cifra e poi una casella.']
   };
   const key = 'sillabe-in-gioco-math-v1';
   const subjectButtons = { italian: $('subject-italian'), math: $('subject-math') };
@@ -854,7 +888,9 @@ if (restoreProgress()) {
     ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana']
   ];
   let stars = 0;
-  let quantityRound = null;
+  const placementSkills = ['match', 'order'];
+  const placements = {};
+  const isPlacement = () => placementSkills.includes(skill);
   let chosenDigit = null;
 
   function newMathRound() {
@@ -873,10 +909,12 @@ if (restoreProgress()) {
       if (saved.subject === 'math') subject = 'math';
       if (Object.hasOwn(skills, saved.skill)) skill = saved.skill;
       if (Number.isSafeInteger(saved.stars) && saved.stars >= 0) stars = saved.stars;
-      const quantity = saved.quantityRound;
-      if (isNumberOrder(quantity?.groups) && isNumberOrder(quantity.digits) &&
-          Array.isArray(quantity.matched) && new Set(quantity.matched).size === quantity.matched.length &&
-          quantity.matched.every(number => numbers.includes(number))) quantityRound = quantity;
+      for (const id of placementSkills) {
+        const placement = saved.placements?.[id] ?? (id === 'match' ? saved.quantityRound : null);
+        if (isNumberOrder(placement?.groups) && isNumberOrder(placement.digits) &&
+            Array.isArray(placement.matched) && new Set(placement.matched).size === placement.matched.length &&
+            placement.matched.every(number => numbers.includes(number))) placements[id] = placement;
+      }
       for (const id of ['count', 'digit', 'name']) {
         const round = saved.rounds?.[id];
         if (isNumberOrder(round?.order) &&
@@ -890,7 +928,7 @@ if (restoreProgress()) {
 
   function saveMath() {
     try {
-      localStorage.setItem(key, JSON.stringify({ subject, skill, stars, rounds, quantityRound }));
+      localStorage.setItem(key, JSON.stringify({ subject, skill, stars, rounds, placements }));
     } catch {
       // Continue this session even if browser storage is unavailable.
     }
@@ -925,8 +963,8 @@ if (restoreProgress()) {
     $('math-task').textContent = title;
     $('math-instruction').textContent = instruction;
     if (focus) $('math-task').focus();
-    if (skill === 'match') {
-      renderQuantities();
+    if (isPlacement()) {
+      renderPlacement();
       return;
     }
     const round = rounds[skill] ??= newMathRound();
@@ -991,8 +1029,12 @@ if (restoreProgress()) {
     if (round.solved) showMathResult();
   }
 
-  function newQuantityRound() {
-    return { groups: shuffle(numbers), digits: shuffle(numbers), matched: [] };
+  function newPlacementRound() {
+    const digits = shuffle(numbers);
+    if (skill === 'order' && digits.every((digit, index) => digit === numbers[index])) {
+      digits.push(digits.shift());
+    }
+    return { groups: skill === 'order' ? [...numbers] : shuffle(numbers), digits, matched: [] };
   }
 
   function refreshDigitSelection() {
@@ -1001,10 +1043,11 @@ if (restoreProgress()) {
     }
   }
 
-  function renderQuantities(message = '') {
-    const { groups, digits, matched } = quantityRound ??= newQuantityRound();
+  function renderPlacement(message = '') {
+    const { groups, digits, matched } = placements[skill] ??= newPlacementRound();
+    const ordering = skill === 'order';
     const finished = matched.length === numbers.length;
-    $('math-position').textContent = matched.length + ' di ' + numbers.length + ' gruppi';
+    $('math-position').textContent = matched.length + ' di ' + numbers.length + (ordering ? ' cifre' : ' gruppi');
     $('math-progress').value = matched.length;
     $('math-feedback').className = '';
     $('math-feedback').textContent = message || (finished ? 'Giro completato! 🎉' : '');
@@ -1019,7 +1062,7 @@ if (restoreProgress()) {
       const tile = button(String(digit), 'match-card digit-tile', () => {
         chosenDigit = chosenDigit === digit ? null : digit;
         refreshDigitSelection();
-        $('math-feedback').textContent = chosenDigit ? 'Ora tocca il gruppo giusto.' : '';
+        $('math-feedback').textContent = chosenDigit ? (ordering ? 'Ora tocca la casella giusta.' : 'Ora tocca il gruppo giusto.') : '';
       });
       tile.dataset.digit = String(digit);
       tile.style.gridColumn = String(index + 1);
@@ -1033,7 +1076,7 @@ if (restoreProgress()) {
         }, target => {
           chosenDigit = digit;
           refreshDigitSelection();
-          submitQuantity(Number(target.dataset.quantity));
+          submitPlacement(Number(target.dataset.quantity));
         });
       }
       return tile;
@@ -1042,20 +1085,29 @@ if (restoreProgress()) {
     refreshDigitSelection();
 
     const targets = document.createElement('div');
-    targets.className = 'match-targets quantity-targets';
+    targets.className = ordering ? 'match-targets order-targets' : 'match-targets quantity-targets';
+    targets.setAttribute('role', 'group');
+    targets.setAttribute('aria-label', ordering ? 'Caselle da sinistra a destra' : 'Gruppi di oggetti');
     targets.append(...groups.map((quantity, index) => {
-      const [symbol, description] = objects[index];
       const found = matched.includes(quantity);
-      const target = button('', 'match-target quantity-target', () => submitQuantity(quantity));
+      const target = button('', 'match-target quantity-target', () => submitPlacement(quantity));
       target.dataset.quantity = String(quantity);
       target.disabled = found;
       const slot = document.createElement('span');
       slot.className = 'match-slot quantity-slot';
+      if (ordering) {
+        target.classList.add('order-target');
+        target.setAttribute('aria-label', ['Prima', 'Seconda', 'Terza', 'Quarta'][index] +
+          ' casella' + (found ? ', cifra ' + quantity : ', vuota'));
+        target.append(slot);
+      }
       slot.setAttribute('aria-hidden', 'true');
       if (found) {
         slot.classList.add('filled');
         slot.textContent = String(quantity);
       }
+      if (ordering) return target;
+      const [symbol, description] = objects[index];
       const group = document.createElement('span');
       group.className = 'quantity-objects';
       for (let count = 0; count < quantity; count++) {
@@ -1071,19 +1123,22 @@ if (restoreProgress()) {
     $('math-answer').replaceChildren(targets);
   }
 
-  function submitQuantity(quantity) {
-    if (quantityRound.matched.includes(quantity)) return;
+  function submitPlacement(quantity) {
+    const { matched } = placements[skill];
+    if (matched.includes(quantity)) return;
     if (chosenDigit !== quantity) {
-      $('math-feedback').textContent = chosenDigit ? 'Conta ancora, un oggetto alla volta.' : 'Scegli una cifra prima.';
+      $('math-feedback').textContent = chosenDigit
+        ? (skill === 'order' ? 'Pensa all’ordine da 1 a 4 e riprova.' : 'Conta ancora, un oggetto alla volta.')
+        : 'Scegli una cifra prima.';
       return;
     }
-    quantityRound.matched.push(quantity);
+    matched.push(quantity);
     chosenDigit = null;
     stars++;
     saveMath();
     showStars();
-    const finished = quantityRound.matched.length === numbers.length;
-    renderQuantities(finished ? 'Giro completato! 🎉' : 'Ben fatto! ⭐');
+    const finished = matched.length === numbers.length;
+    renderPlacement(finished ? 'Giro completato! 🎉' : 'Ben fatto! ⭐');
     const next = finished ? $('math-next') : $('math-prompt').querySelector('button:not([hidden])');
     next?.focus();
   }
@@ -1116,8 +1171,8 @@ if (restoreProgress()) {
   }
 
   $('math-next').onclick = () => {
-    if (skill === 'match') {
-      quantityRound = newQuantityRound();
+    if (isPlacement()) {
+      placements[skill] = newPlacementRound();
       chosenDigit = null;
       renderMath(true);
       saveMath();
