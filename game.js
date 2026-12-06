@@ -292,9 +292,15 @@ function play(parts, language = 'it') {
   };
   if (!speech || !window.SpeechSynthesisUtterance) return unavailable();
   const voices = speech.getVoices();
-  const voice = voices.find(item => item.lang.toLowerCase() === (language === 'en' ? 'en-gb' : 'it-it'))
-    ?? voices.find(item => item.lang.toLowerCase().split(/[-_]/)[0] === language);
-  if (voices.length && !voice) return unavailable();
+  const offline = navigator.onLine === false;
+  const suitable = voices.filter(item =>
+    item.lang.toLowerCase().split(/[-_]/)[0] === language && (!offline || item.localService));
+  const preferred = language === 'en' ? 'en-gb' : 'it-it';
+  const voice = suitable.find(item => item.localService && item.lang.toLowerCase() === preferred)
+    ?? suitable.find(item => item.localService)
+    ?? suitable.find(item => item.lang.toLowerCase() === preferred)
+    ?? suitable[0];
+  if (!voice && voices.length) return unavailable();
   function say(index) {
     if (run !== audioRun || index >= parts.length) return;
     const utterance = new SpeechSynthesisUtterance(parts[index].toLowerCase());

@@ -9,8 +9,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="style.css?v=8">
-<script src="game.js?v=8" defer></script>
+<link rel="stylesheet" href="style.css">
+<script src="offline.js" defer></script>
+<script src="game.js" defer></script>
 </head>
 <body>
 <header><div class="brand"><span aria-hidden="true">✿</span> Sillabe in gioco</div><div id="stars" aria-live="polite">⭐ 0 stelle</div></header>
@@ -90,5 +91,9 @@
     </section>
   </div>
 </main>
+<footer class="release-info">
+  <span id="release-version"></span>
+  <span id="offline-status" role="status" hidden></span>
+</footer>
 </body>
 </html>

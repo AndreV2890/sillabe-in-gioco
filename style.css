@@ -151,3 +151,13 @@ footer { color: #594575; padding: 1.1rem .35rem; }
 .order-target { display: block; padding: .2rem; }
 .order-target .quantity-slot { width: 100%; }
 @media (max-width: 540px) { .math-practice { grid-template-columns: repeat(2, 1fr); } }
+
+.release-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .8rem;
+  padding: .8rem clamp(.8rem, 3vw, 1.5rem);
+  font-size: .875rem;
+  color: #594575;
+}
