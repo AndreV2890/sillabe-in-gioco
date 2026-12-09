@@ -11,6 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="style.css">
 <script src="offline.js" defer></script>
+<script src="handwriting.js" defer></script>
 <script src="game.js" defer></script>
 </head>
 <body>
@@ -71,17 +72,15 @@
       <div id="hand-clue"></div>
       <button id="hand-hear" class="pill" type="button">🔊 Ascolta le sillabe</button>
       <p id="hand-audio-status" role="status" hidden></p>
-      <div class="hand-paper">
-        <canvas id="hand-canvas" width="1000" height="360" aria-label="Spazio per scrivere con il dito o la penna">
-          Il tuo browser non supporta la scrittura qui. Puoi usare l’attività Scrivi con la tastiera.
-        </canvas>
-      </div>
+      <div id="hand-cells" class="hand-cells" role="group" aria-label="Caselle per scrivere a mano"></div>
       <div class="actions">
         <button id="hand-undo" class="secondary" type="button" disabled>Annulla tratto</button>
         <button id="hand-clear" class="secondary" type="button" disabled>Cancella</button>
-        <button id="hand-reveal" class="primary" type="button" disabled>Mostra il modello</button>
+        <button id="hand-check" class="primary" type="button" disabled>Controlla</button>
+        <button id="hand-reveal" class="secondary" type="button" disabled>Mostra il modello</button>
         <button id="hand-next" class="secondary" type="button">Nuova parola</button>
       </div>
+      <p id="hand-result" role="status"></p>
       <div id="hand-model" role="status" hidden></div>
     </section>
     <section class="album" aria-labelledby="album-title">

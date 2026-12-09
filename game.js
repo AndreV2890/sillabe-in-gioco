@@ -933,34 +933,47 @@ if (restoreProgress()) {
 
 // Scrittura a mano
 {
-  const canvas = $('hand-canvas');
-  const context = canvas.getContext('2d');
   const strokes = [];
+  let canvases = [];
   let activePointer = null;
+  let revision = 0;
   let handWord = null;
   let missing = false;
   let blankIndex = 0;
 
   function redrawWriting() {
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = '#39205f';
-    context.lineWidth = 9;
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-    for (const stroke of strokes) {
-      const [x, y] = stroke[0];
+    for (const canvas of canvases) {
+      const context = canvas.getContext('2d');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = '#39205f';
+      context.lineWidth = 6;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      canvas.classList.remove('hand-unclear', 'hand-wrong');
+    }
+    for (const { canvas, points } of strokes) {
+      const context = canvas.getContext('2d');
+      const [x, y] = points[0];
       context.beginPath();
       context.moveTo(x, y);
-      if (stroke.length === 1) context.lineTo(x + .1, y);
-      for (const [px, py] of stroke.slice(1)) context.lineTo(px, py);
+      if (points.length === 1) context.lineTo(x + .1, y);
+      for (const [px, py] of points.slice(1)) context.lineTo(px, py);
       context.stroke();
     }
+    revision++;
     const empty = strokes.length === 0;
-    for (const id of ['hand-undo', 'hand-clear', 'hand-reveal']) $(id).disabled = empty;
+    for (const id of ['hand-undo', 'hand-clear', 'hand-reveal', 'hand-check']) $(id).disabled = empty;
     if (empty) $('hand-model').hidden = true;
+    $('hand-result').textContent = '';
+    $('hand-result').className = '';
   }
 
-  function writingPoint(event) {
+  function expectedWriting() {
+    const parts = handWord.split('-');
+    return missing ? parts[blankIndex] : parts.join('');
+  }
+
+  function writingPoint(event, canvas) {
     const rect = canvas.getBoundingClientRect();
     return [
       (event.clientX - rect.left) * canvas.width / rect.width,
@@ -976,8 +989,8 @@ if (restoreProgress()) {
     const parts = handWord.split('-');
     blankIndex = Math.floor(Math.random() * parts.length);
     $('hand-instruction').textContent = missing
-      ? 'Guarda l’immagine e scrivi la sillaba che manca.'
-      : 'Guarda l’immagine e scrivi tutta la parola.';
+      ? 'Scrivi la sillaba mancante in stampatello. Metti una lettera in ogni casella.'
+      : 'Scrivi la parola in stampatello. Metti una lettera in ogni casella.';
     const clue = $('hand-clue');
     clue.replaceChildren(photoElement(handWord));
     if (missing) {
@@ -990,25 +1003,67 @@ if (restoreProgress()) {
     $('hand-whole').setAttribute('aria-pressed', String(!missing));
     $('hand-missing').setAttribute('aria-pressed', String(missing));
     $('hand-model').hidden = true;
+    activePointer = null;
     strokes.length = 0;
+    canvases = Array.from(expectedWriting(), (_, index) => writingCell(index));
+    $('hand-cells').replaceChildren(...canvases);
     redrawWriting();
   }
 
-  canvas.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0 || activePointer !== null) return;
-    activePointer = event.pointerId;
-    canvas.setPointerCapture(activePointer);
-    strokes.push([writingPoint(event)]);
-    redrawWriting();
-  };
-  canvas.onpointermove = event => {
-    if (event.pointerId !== activePointer || !strokes.length) return;
-    const points = event.getCoalescedEvents?.();
-    for (const point of points?.length ? points : [event]) strokes.at(-1).push(writingPoint(point));
-    redrawWriting();
-  };
-  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => {
-    if (event.pointerId === activePointer) activePointer = null;
+  function writingCell(index) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    canvas.className = 'hand-cell';
+    canvas.setAttribute('aria-label', 'Casella ' + (index + 1));
+    canvas.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || activePointer !== null) return;
+      activePointer = event.pointerId;
+      canvas.setPointerCapture(activePointer);
+      strokes.push({ canvas, points: [writingPoint(event, canvas)] });
+      redrawWriting();
+    };
+    canvas.onpointermove = event => {
+      const stroke = strokes.at(-1);
+      if (event.pointerId !== activePointer || stroke?.canvas !== canvas) return;
+      const points = event.getCoalescedEvents?.();
+      for (const point of points?.length ? points : [event]) stroke.points.push(writingPoint(point, canvas));
+      redrawWriting();
+    };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => {
+      if (event.pointerId === activePointer) activePointer = null;
+    };
+    return canvas;
+  }
+
+  $('hand-check').onclick = async () => {
+    const result = $('hand-result');
+    const inputs = canvases.map(normalizeHandwrittenLetter);
+    if (inputs.some(input => !input)) {
+      result.className = '';
+      result.textContent = 'Scrivi una lettera ben visibile in ogni casella.';
+      return;
+    }
+    const checkRevision = ++revision;
+    $('hand-check').disabled = true;
+    result.textContent = 'Sto leggendo le lettere…';
+    try {
+      const model = await loadHandwritingModel();
+      if (checkRevision !== revision) return;
+      const read = inputs.map(vector => classifyHandwrittenLetter(vector, model)).join('');
+      const expected = expectedWriting();
+      const uncertain = read.includes('?');
+      result.className = read === expected ? 'correct' : '';
+      result.textContent = read === expected ? 'Ben fatto! Hai scritto ' + read + '.'
+        : 'Leggo ' + read + '. Riprova nelle caselle evidenziate.';
+      canvases.forEach((canvas, index) => {
+        canvas.classList.toggle('hand-unclear', read[index] === '?');
+        canvas.classList.toggle('hand-wrong', !uncertain && read[index] !== expected[index]);
+      });
+    } catch {
+      if (checkRevision === revision) result.textContent = 'Lettura non disponibile. Puoi usare Mostra il modello.';
+    } finally {
+      if (checkRevision === revision) $('hand-check').disabled = false;
+    }
   };
 
   $('open-handwriting').onclick = () => {

@@ -167,14 +167,19 @@ footer { color: #594575; padding: 1.1rem .35rem; }
 #hand-clue { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem; margin: .5rem 0; }
 #hand-clue .match-photo { width: clamp(75px, 17vw, 105px); }
 .hand-pattern { color: #492685; font-size: clamp(1.35rem, 5vw, 2rem); font-weight: 850; }
-.hand-paper {
-  max-width: 640px;
-  margin: .85rem auto;
+.hand-cells { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; margin: .85rem auto; }
+.hand-cell {
+  box-sizing: border-box;
+  width: clamp(70px, 13vw, 105px);
+  aspect-ratio: 1;
   border: 2px solid #c9b9e2;
-  border-radius: .7rem;
-  background: linear-gradient(to bottom,
-    #fcfaff 0 29%, #b8a5d6 29% 30%, #fff 30% 73%, #927bb6 73% 74%, #fcfaff 74% 100%);
+  border-radius: .55rem;
+  background: linear-gradient(white 75%, #c9b9e2 75% 76%, #faf6ff 76%);
+  touch-action: none;
+  cursor: crosshair;
 }
-#hand-canvas { display: block; width: 100%; aspect-ratio: 25 / 9; min-height: 120px; touch-action: none; cursor: crosshair; }
+.hand-cell.hand-unclear, .hand-cell.hand-wrong { border-color: #a55312; }
+#hand-result { min-height: 1.4em; font-weight: 750; color: #694610; }
+#hand-result.correct { color: #146146; }
 #hand-model { margin: .7rem 0 0; color: #492685; font-size: 1.15rem; font-weight: 800; }
 @media (max-width: 570px) { .italian-practice { grid-template-columns: repeat(2, 1fr); } }

@@ -12,6 +12,7 @@ const home = scopedUrl('./');
 const entry = scopedUrl('index.html');
 const resources = [
   'index.html', 'style.css', 'game.js', 'offline.js', 'site.webmanifest', 'release.json',
+  'handwriting.js', 'handwriting-model.json',
   'sillabe-audio.json', 'sillabe-audio.mp3',
   'apple-touch-icon.png', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png',
   ...Array.from({ length: 9 }, (_, i) => 'parole-' + (i + 1) + '.webp')
