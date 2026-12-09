@@ -244,6 +244,7 @@ const matchWords = [
 ];
 const matchSize = 4;
 let matching = false;
+let handwriting = false;
 let matchRound = null;
 let chosenPhoto = null;
 let mode = 'build';
@@ -380,7 +381,7 @@ function button(label, className, action) {
 const levelButtons = levels.map((entry, index) => {
   const label = index === levels.length - 1 ? 'Bonus · ' + entry.title : (index + 1) + '. ' + entry.title;
   return button(label, 'level', () => {
-    if (matching && index === level) leaveMatching();
+    if ((matching || handwriting) && index === level) leaveItalianActivity();
     else if (index !== level) start(index);
   });
 });
@@ -390,7 +391,7 @@ function updateRewards() {
   $('stars').textContent = '⭐ ' + total + (total === 1 ? ' stella' : ' stelle');
   levelButtons.forEach((element, index) => {
     element.disabled = index > unlocked;
-    element.setAttribute('aria-pressed', String(!matching && index === level));
+    element.setAttribute('aria-pressed', String(!matching && !handwriting && index === level));
   });
   $('stickers').replaceChildren(...levels.map((entry, index) => {
     const sticker = document.createElement('li');
@@ -511,6 +512,7 @@ function ensurePicture(first) {
 
 function start(nextLevel, practiceMode, initial = false) {
   matching = false;
+  handwriting = false;
   level = nextLevel;
   mode = levels[level]?.mode ?? practiceMode;
   turn = 0;
@@ -741,21 +743,24 @@ $('next').onclick = () => {
 };
 $('replay').onclick = () => start(level);
 modeButtons.forEach(item => item.onclick = () => {
-  if (matching && level === -1 && mode === item.dataset.mode) leaveMatching();
+  if ((matching || handwriting) && level === -1 && mode === item.dataset.mode) leaveItalianActivity();
   else if (level !== -1 || mode !== item.dataset.mode) start(-1, item.dataset.mode);
 });
 
 function updateItalianPanels() {
   $('matching').hidden = !matching;
-  $('word-exercise').hidden = matching;
+  $('handwriting').hidden = !handwriting;
+  $('word-exercise').hidden = matching || handwriting;
+  $('open-handwriting').setAttribute('aria-pressed', String(handwriting));
   $('open-match').setAttribute('aria-pressed', String(matching));
   modeButtons.forEach(item => {
-    item.setAttribute('aria-pressed', String(!matching && level === -1 && item.dataset.mode === mode));
+    item.setAttribute('aria-pressed', String(!matching && !handwriting && level === -1 && item.dataset.mode === mode));
   });
 }
 
-function leaveMatching() {
+function leaveItalianActivity() {
   matching = false;
+  handwriting = false;
   render(true);
   saveProgress();
 }
@@ -906,6 +911,7 @@ function enableMatchDrag(card, selector, createGhost, drop) {
 $('open-match').onclick = () => {
   if (matching) return;
   matching = true;
+  handwriting = false;
   stopAudio();
   if (!matchRound) newMatchRound();
   renderMatching();
@@ -923,6 +929,137 @@ if (restoreProgress()) {
   if (matching) renderMatching();
 } else {
   start(Math.min(unlocked, levels.length - 1), undefined, unlocked === 0);
+}
+
+// Scrittura a mano
+{
+  const canvas = $('hand-canvas');
+  const context = canvas.getContext('2d');
+  const strokes = [];
+  let activePointer = null;
+  let handWord = null;
+  let missing = false;
+  let blankIndex = 0;
+
+  function redrawWriting() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#39205f';
+    context.lineWidth = 9;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    for (const stroke of strokes) {
+      const [x, y] = stroke[0];
+      context.beginPath();
+      context.moveTo(x, y);
+      if (stroke.length === 1) context.lineTo(x + .1, y);
+      for (const [px, py] of stroke.slice(1)) context.lineTo(px, py);
+      context.stroke();
+    }
+    const empty = strokes.length === 0;
+    for (const id of ['hand-undo', 'hand-clear', 'hand-reveal']) $(id).disabled = empty;
+    if (empty) $('hand-model').hidden = true;
+  }
+
+  function writingPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    return [
+      (event.clientX - rect.left) * canvas.width / rect.width,
+      (event.clientY - rect.top) * canvas.height / rect.height
+    ];
+  }
+
+  function nextWritingWord() {
+    stopAudio();
+    $('hand-audio-status').hidden = true;
+    const pool = matchWords.filter(word => word !== handWord);
+    handWord = pool[Math.floor(Math.random() * pool.length)];
+    const parts = handWord.split('-');
+    blankIndex = Math.floor(Math.random() * parts.length);
+    $('hand-instruction').textContent = missing
+      ? 'Guarda l’immagine e scrivi la sillaba che manca.'
+      : 'Guarda l’immagine e scrivi tutta la parola.';
+    const clue = $('hand-clue');
+    clue.replaceChildren(photoElement(handWord));
+    if (missing) {
+      const prompt = document.createElement('span');
+      prompt.className = 'hand-pattern';
+      prompt.textContent = parts.map((part, index) => index === blankIndex ? '___' : part).join(' · ');
+      prompt.setAttribute('aria-label', parts.map((part, index) => index === blankIndex ? 'Sillaba mancante' : part).join(', '));
+      clue.append(prompt);
+    }
+    $('hand-whole').setAttribute('aria-pressed', String(!missing));
+    $('hand-missing').setAttribute('aria-pressed', String(missing));
+    $('hand-model').hidden = true;
+    strokes.length = 0;
+    redrawWriting();
+  }
+
+  canvas.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || activePointer !== null) return;
+    activePointer = event.pointerId;
+    canvas.setPointerCapture(activePointer);
+    strokes.push([writingPoint(event)]);
+    redrawWriting();
+  };
+  canvas.onpointermove = event => {
+    if (event.pointerId !== activePointer || !strokes.length) return;
+    const points = event.getCoalescedEvents?.();
+    for (const point of points?.length ? points : [event]) strokes.at(-1).push(writingPoint(point));
+    redrawWriting();
+  };
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => {
+    if (event.pointerId === activePointer) activePointer = null;
+  };
+
+  $('open-handwriting').onclick = () => {
+    if (handwriting) return;
+    handwriting = true;
+    matching = false;
+    chosenPhoto = null;
+    stopAudio();
+    updateItalianPanels();
+    updateRewards();
+    saveProgress();
+    if (!handWord) nextWritingWord();
+    $('hand-task').focus();
+  };
+  $('hand-whole').onclick = () => {
+    if (!missing) return;
+    missing = false;
+    nextWritingWord();
+  };
+  $('hand-missing').onclick = () => {
+    if (missing) return;
+    missing = true;
+    nextWritingWord();
+  };
+  $('hand-hear').onclick = () => {
+    stopAudio();
+    const run = audioRun;
+    $('hand-audio-status').hidden = true;
+    playRecordedSyllables(handWord.split('-'), run).catch(() => {
+      if (run !== audioRun) return;
+      $('hand-audio-status').textContent = 'Audio non disponibile. Guarda l’immagine o mostra il modello dopo aver scritto.';
+      $('hand-audio-status').hidden = false;
+    });
+  };
+  $('hand-undo').onclick = () => {
+    strokes.pop();
+    redrawWriting();
+  };
+  $('hand-clear').onclick = () => {
+    strokes.length = 0;
+    redrawWriting();
+  };
+  $('hand-reveal').onclick = () => {
+    const parts = handWord.split('-');
+    const model = $('hand-model');
+    model.textContent = missing
+      ? 'Sillaba da scrivere: ' + parts[blankIndex] + ' · Parola: ' + parts.join('')
+      : 'Confronta con il modello: ' + parts.join('');
+    model.hidden = false;
+  };
+  $('hand-next').onclick = nextWritingWord;
 }
 
 // Matematica
@@ -1014,7 +1151,7 @@ if (restoreProgress()) {
       renderMath(focus);
     } else {
       updateRewards();
-      if (focus) $(matching ? 'match-task' : 'task').focus();
+      if (focus) $(handwriting ? 'hand-task' : matching ? 'match-task' : 'task').focus();
     }
     saveMath();
   }

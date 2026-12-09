@@ -29,6 +29,7 @@
       <button data-mode="write" aria-pressed="false"><span aria-hidden="true">✏️</span> Scrivi</button>
       <button data-mode="listen" aria-pressed="false"><span aria-hidden="true">🎧</span> Ascolta</button>
       <button id="open-match" type="button" aria-controls="matching" aria-pressed="false"><span aria-hidden="true">🖼️</span> Abbina</button>
+      <button id="open-handwriting" type="button" aria-controls="handwriting" aria-pressed="false">✍️ Scrivi a mano</button>
     </nav>
     <section id="word-exercise" aria-labelledby="task">
       <div class="round"><span id="position"></span><progress id="progress" max="8" value="0" aria-label="Parole completate nel giro"></progress></div>
@@ -59,6 +60,29 @@
       <div id="match-targets" class="match-targets" role="group" aria-label="Parole"></div>
       <p id="match-feedback" role="status"></p>
       <button id="match-next" type="button" class="primary" hidden>Nuove parole</button>
+    </section>
+    <section id="handwriting" aria-labelledby="hand-task" hidden>
+      <h2 id="hand-task" tabindex="-1">Scrivi a mano</h2>
+      <nav class="hand-modes" aria-label="Tipo di scrittura a mano">
+        <button id="hand-whole" type="button" aria-pressed="true">Parola intera</button>
+        <button id="hand-missing" type="button" aria-pressed="false">Completa la parola</button>
+      </nav>
+      <p id="hand-instruction"></p>
+      <div id="hand-clue"></div>
+      <button id="hand-hear" class="pill" type="button">🔊 Ascolta le sillabe</button>
+      <p id="hand-audio-status" role="status" hidden></p>
+      <div class="hand-paper">
+        <canvas id="hand-canvas" width="1000" height="360" aria-label="Spazio per scrivere con il dito o la penna">
+          Il tuo browser non supporta la scrittura qui. Puoi usare l’attività Scrivi con la tastiera.
+        </canvas>
+      </div>
+      <div class="actions">
+        <button id="hand-undo" class="secondary" type="button" disabled>Annulla tratto</button>
+        <button id="hand-clear" class="secondary" type="button" disabled>Cancella</button>
+        <button id="hand-reveal" class="primary" type="button" disabled>Mostra il modello</button>
+        <button id="hand-next" class="secondary" type="button">Nuova parola</button>
+      </div>
+      <div id="hand-model" role="status" hidden></div>
     </section>
     <section class="album" aria-labelledby="album-title">
       <h2 id="album-title">Album degli adesivi</h2>
