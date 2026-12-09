@@ -927,14 +927,14 @@ if (restoreProgress()) {
 
 // Matematica
 {
-  const numbers = [1, 2, 3, 4];
-  const names = ['UNO', 'DUE', 'TRE', 'QUATTRO'];
+  const numbers = [1, 2, 3, 4, 5];
+  const names = ['UNO', 'DUE', 'TRE', 'QUATTRO', 'CINQUE'];
   const skills = {
     count: ['Quanti pallini ci sono?', 'Conta i pallini e tocca la cifra giusta.'],
     digit: ['Scrivi la cifra', 'Leggi la parola e scrivi il numero in cifre.'],
     name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.'],
     match: ['Abbina le quantità', 'Conta gli oggetti. Trascina la cifra giusta sul gruppo, oppure tocca prima la cifra e poi il gruppo.'],
-    order: ['Metti in ordine da 1 a 4', 'Trascina le cifre nelle caselle, dalla più piccola alla più grande. Puoi anche toccare una cifra e poi una casella.']
+    order: ['Metti in ordine da 1 a 5', 'Trascina le cifre nelle caselle, dalla più piccola alla più grande. Puoi anche toccare una cifra e poi una casella.']
   };
   const key = 'sillabe-in-gioco-math-v1';
   const subjectButtons = { italian: $('subject-italian'), math: $('subject-math') };
@@ -943,7 +943,7 @@ if (restoreProgress()) {
   let skill = 'count';
   const rounds = {};
   const objects = [
-    ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana']
+    ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana'], ['🍓', 'Fragola']
   ];
   let stars = 0;
   const placementSkills = ['match', 'order'];
@@ -955,9 +955,13 @@ if (restoreProgress()) {
     return { order: shuffle(numbers), index: 0, solved: false };
   }
 
-  function isNumberOrder(order) {
-    return Array.isArray(order) && order.length === numbers.length &&
-      numbers.every(number => order.includes(number));
+  function restoreNumberOrder(order) {
+    if (!Array.isArray(order)) return null;
+    if (order.length === 4 && numbers.slice(0, 4).every(number => order.includes(number))) {
+      return [...order, 5];
+    }
+    return order.length === numbers.length &&
+      numbers.every(number => order.includes(number)) ? order : null;
   }
 
   function restoreMath() {
@@ -969,15 +973,18 @@ if (restoreProgress()) {
       if (Number.isSafeInteger(saved.stars) && saved.stars >= 0) stars = saved.stars;
       for (const id of placementSkills) {
         const placement = saved.placements?.[id] ?? (id === 'match' ? saved.quantityRound : null);
-        if (isNumberOrder(placement?.groups) && isNumberOrder(placement.digits) &&
+        const groups = restoreNumberOrder(placement?.groups);
+        const digits = restoreNumberOrder(placement?.digits);
+        if (groups && digits &&
             Array.isArray(placement.matched) && new Set(placement.matched).size === placement.matched.length &&
-            placement.matched.every(number => numbers.includes(number))) placements[id] = placement;
+            placement.matched.every(number => numbers.includes(number))) placements[id] = { ...placement, groups, digits };
       }
       for (const id of ['count', 'digit', 'name']) {
         const round = saved.rounds?.[id];
-        if (isNumberOrder(round?.order) &&
+        const order = restoreNumberOrder(round?.order);
+        if (order &&
             Number.isInteger(round.index) && round.index >= 0 && round.index < numbers.length &&
-            typeof round.solved === 'boolean') rounds[id] = round;
+            typeof round.solved === 'boolean') rounds[id] = { ...round, order };
       }
     } catch {
       // The game can still run when browser storage is unavailable.
@@ -1155,7 +1162,7 @@ if (restoreProgress()) {
       slot.className = 'match-slot quantity-slot';
       if (ordering) {
         target.classList.add('order-target');
-        target.setAttribute('aria-label', ['Prima', 'Seconda', 'Terza', 'Quarta'][index] +
+        target.setAttribute('aria-label', ['Prima', 'Seconda', 'Terza', 'Quarta', 'Quinta'][index] +
           ' casella' + (found ? ', cifra ' + quantity : ', vuota'));
         target.append(slot);
       }
@@ -1186,7 +1193,7 @@ if (restoreProgress()) {
     if (matched.includes(quantity)) return;
     if (chosenDigit !== quantity) {
       $('math-feedback').textContent = chosenDigit
-        ? (skill === 'order' ? 'Pensa all’ordine da 1 a 4 e riprova.' : 'Conta ancora, un oggetto alla volta.')
+        ? (skill === 'order' ? 'Pensa all’ordine da 1 a 5 e riprova.' : 'Conta ancora, un oggetto alla volta.')
         : 'Scegli una cifra prima.';
       return;
     }
