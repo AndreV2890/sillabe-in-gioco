@@ -15,7 +15,7 @@ const resources = [
   'handwriting.js', 'handwriting-model.json',
   'sillabe-audio.json', 'sillabe-audio.mp3',
   'apple-touch-icon.png', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png',
-  ...Array.from({ length: 9 }, (_, i) => 'parole-' + (i + 1) + '.webp')
+  ...Array.from({ length: 11 }, (_, i) => 'parole-' + (i + 1) + '.webp')
 ];
 const urls = new Set(resources.map(path => scopedUrl(path).href));
 
