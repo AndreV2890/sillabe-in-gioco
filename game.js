@@ -50,6 +50,8 @@ const words = [
   'DO-NA', 'DO-NO', 'DO-NI', 'DO-TE', 'DO-TI', 'DO-NA-RE', 'DO-NA-TO', 'DO-NA-TA',
   'DO-LO-RE', 'DO-LO-RI', 'DO-MA-RE', 'DO-MA-NI', 'DO-MA-TO',
   'DU-NA', 'DU-NE', 'DU-RA', 'DU-RO', 'DU-RA-RE', 'DU-RA-TA', 'DU-RA-TO',
+  'ZA-RI-NA', 'ZA-RI-NE', 'ZE-RO', 'ZE-RI', 'ZE-LO', 'ZI-A', 'ZI-E', 'ZI-O', 'ZI-I',
+  'ZO-NA', 'ZO-NE', 'ZO-NA-LE', 'ZU-FO-LO', 'ZU-FO-LI', 'ZU-FO-LA',
 ].map(word => [word]);
 const pictureSheets = [
   {
@@ -231,10 +233,21 @@ const pictureSheets = [
       'DI-MO-RA': [7, 'Una casa con il giardino'],
       'DI-RE': [8, 'Una persona parla con un’altra']
     }
+  },
+  {
+    file: 'parole-12.webp', columns: 3, rows: 3, cards: {
+      'ZE-RO': [2, 'Il numero zero in legno'],
+      'ZI-A': [3, 'Una zia passeggia con la nipote'],
+      'ZI-O': [4, 'Uno zio passeggia con il nipote'],
+      'ZO-NA': [5, 'Una zona di un paese evidenziata'],
+      'ZO-NE': [6, 'Una mappa con tre zone colorate'],
+      'ZU-FO-LO': [7, 'Uno zufolo di legno'],
+      'ZU-FO-LI': [8, 'Tre zufoli di legno']
+    }
   }
 ];
 const illustratedWords = new Set(pictureSheets.flatMap(sheet => Object.keys(sheet.cards)));
-const syllables = [...'AEIOU', ...[...'BDFMNSTPRL'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
+const syllables = [...'AEIOU', ...[...'BDFMNSTPRLZ'].flatMap(letter => [...'AEIOU'].map(vowel => letter + vowel))];
 const modes = {
   build: ['Metti in ordine le sillabe', 'Ascolta la parola. Tocca le sillabe nell’ordine giusto.'],
   write: ['Scrivi la parola', 'Ascolta, ripeti a voce alta e scrivi la parola tutta unita.'],
@@ -269,7 +282,8 @@ const matchWords = [
   'FA-TA', 'FA-RO', 'FE-TA', 'FI-LA', 'FI-LO', 'FO-RO', 'FO-TO', 'FU-MO',
   'FU-NE', 'FU-SO', 'FA-NA-LE', 'FA-RI-NA', 'FE-LI-NO', 'FO-RA-RE',
   'DA-DO', 'DA-DI', 'DI-TO', 'DI-TA', 'DU-NA', 'DU-NE',
-  'DE-NA-RO', 'DO-NO', 'DO-NI', 'DO-NA-RE', 'DA-TA', 'DI-MO-RA'
+  'DE-NA-RO', 'DO-NO', 'DO-NI', 'DO-NA-RE', 'DA-TA', 'DI-MO-RA',
+  'ZE-RO', 'ZI-A', 'ZI-O', 'ZO-NA', 'ZO-NE', 'ZU-FO-LO', 'ZU-FO-LI'
 ];
 const matchSize = 4;
 let matching = false;
@@ -494,7 +508,7 @@ function rememberWords(entries) {
 function draw(pool, count) {
   const buckets = new Map();
   for (const entry of pool) {
-    const letter = entry[0].match(/[BDF]/)?.[0] ?? '';
+    const letter = entry[0].match(/[ZBDF]/)?.[0] ?? '';
     if (!buckets.has(letter)) buckets.set(letter, []);
     buckets.get(letter).push(entry);
   }
@@ -505,7 +519,10 @@ function draw(pool, count) {
       .sort(([first], [second]) => drawnWords.indexOf(first) - drawnWords.indexOf(second));
     return [...unseen, ...oldest].slice(0, size);
   }
-  const featured = ['B', 'D', 'F'].flatMap(letter => take(buckets.get(letter) ?? [], Math.max(1, count / 4)));
+  const quota = Math.max(1, count / 4);
+  const recent = take(buckets.get('Z') ?? [], quota);
+  const otherFeatured = shuffle(['B', 'D', 'F'].flatMap(letter => take(buckets.get(letter) ?? [], quota)));
+  const featured = [...recent, ...otherFeatured.slice(0, count - recent.length - 1)];
   return [...featured, ...take(buckets.get('') ?? [], count - featured.length)];
 }
 
@@ -530,7 +547,7 @@ function ensurePicture(first) {
     const [word] = entry;
     return pictured(entry) && !deck.includes(entry) &&
       word.split('-').length === original.split('-').length &&
-      ['B', 'D', 'F'].every(letter => word.includes(letter) === original.includes(letter));
+      ['B', 'D', 'F', 'Z'].every(letter => word.includes(letter) === original.includes(letter));
   }));
   const unseen = alternatives.find(([word]) => !drawnWords.includes(word));
   if (unseen) deck[first] = unseen;
@@ -798,7 +815,8 @@ function leaveItalianActivity() {
 function newMatchRound() {
   const previous = matchRound?.words ?? [];
   const available = matchWords.filter(word => !previous.includes(word));
-  const featured = ['B', 'D', 'F'].map(letter => shuffle(available.filter(word => word.includes(letter)))[0]);
+  const featured = ['Z', ...shuffle(['B', 'D', 'F']).slice(0, 2)]
+    .map(letter => shuffle(available.filter(word => word.includes(letter)))[0]);
   const roundWords = shuffle([...featured, ...shuffle(available.filter(word => !featured.includes(word))).slice(0, matchSize - featured.length)]);
   const photos = shuffle(roundWords);
   if (photos.every((word, index) => word === roundWords[index])) photos.push(photos.shift());
@@ -1147,14 +1165,14 @@ if (restoreProgress()) {
 
 // Matematica
 {
-  const numbers = [1, 2, 3, 4, 5, 6];
-  const names = ['UNO', 'DUE', 'TRE', 'QUATTRO', 'CINQUE', 'SEI'];
+  const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const names = ['UNO', 'DUE', 'TRE', 'QUATTRO', 'CINQUE', 'SEI', 'SETTE', 'OTTO', 'NOVE'];
   const skills = {
     count: ['Quanti pallini ci sono?', 'Conta i pallini e tocca la cifra giusta.'],
     digit: ['Scrivi la cifra', 'Leggi la parola e scrivi il numero in cifre.'],
     name: ['Scrivi in lettere', 'Guarda la cifra e scrivi il nome del numero.'],
     match: ['Abbina le quantità', 'Conta gli oggetti. Trascina la cifra giusta sul gruppo, oppure tocca prima la cifra e poi il gruppo.'],
-    order: ['Metti in ordine da 1 a 6', 'Trascina le cifre nelle caselle, dalla più piccola alla più grande. Puoi anche toccare una cifra e poi una casella.']
+    order: ['Metti in ordine da 1 a 9', 'Trascina le cifre in ordine da sinistra a destra, poi continua nella seconda riga. Puoi anche toccare una cifra e poi una casella.']
   };
   const key = 'sillabe-in-gioco-math-v1';
   const subjectButtons = { italian: $('subject-italian'), math: $('subject-math') };
@@ -1163,7 +1181,7 @@ if (restoreProgress()) {
   let skill = 'count';
   const rounds = {};
   const objects = [
-    ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana'], ['🍓', 'Fragola'], ['🍑', 'Pesca']
+    ['🍎', 'Mela'], ['🍐', 'Pera'], ['🍋', 'Limone'], ['🍌', 'Banana'], ['🍓', 'Fragola'], ['🍑', 'Pesca'], ['🥝', 'Kiwi'], ['🥕', 'Carota'], ['🍅', 'Pomodoro']
   ];
   let stars = 0;
   const placementSkills = ['match', 'order'];
@@ -1347,7 +1365,8 @@ if (restoreProgress()) {
         $('math-feedback').textContent = chosenDigit ? (ordering ? 'Ora tocca la casella giusta.' : 'Ora tocca il gruppo giusto.') : '';
       });
       tile.dataset.digit = String(digit);
-      tile.style.gridColumn = String(index + 1);
+      tile.style.gridColumn = String(index % 5 + 1);
+      tile.style.gridRow = String(Math.floor(index / 5) + 1);
       tile.hidden = matched.includes(digit);
       if (!tile.hidden) {
         enableMatchDrag(tile, '[data-quantity]:enabled', () => {
@@ -1379,7 +1398,7 @@ if (restoreProgress()) {
       slot.className = 'match-slot quantity-slot';
       if (ordering) {
         target.classList.add('order-target');
-        target.setAttribute('aria-label', ['Prima', 'Seconda', 'Terza', 'Quarta', 'Quinta', 'Sesta'][index] +
+        target.setAttribute('aria-label', ['Prima', 'Seconda', 'Terza', 'Quarta', 'Quinta', 'Sesta', 'Settima', 'Ottava', 'Nona'][index] +
           ' casella' + (found ? ', cifra ' + quantity : ', vuota'));
         target.append(slot);
       }
@@ -1410,7 +1429,7 @@ if (restoreProgress()) {
     if (matched.includes(quantity)) return;
     if (chosenDigit !== quantity) {
       $('math-feedback').textContent = chosenDigit
-        ? (skill === 'order' ? 'Pensa all’ordine da 1 a 6 e riprova.' : 'Conta ancora, un oggetto alla volta.')
+        ? (skill === 'order' ? 'Pensa all’ordine da 1 a 9 e riprova.' : 'Conta ancora, un oggetto alla volta.')
         : 'Scegli una cifra prima.';
       return;
     }
